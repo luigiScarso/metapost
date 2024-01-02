@@ -186,7 +186,6 @@ int interval_number_check (mpfi_t dec)
         mpfi_set_d(dec,0.0); 
       }*/
    }
-   /*checkZero(dec);*/
    return test;
 }
 void mp_check_mpfi_t (MP mp, mpfi_t dec)
@@ -808,8 +807,11 @@ void mp_set_interval_from_of_the_way(MP mp, mp_number *A, mp_number t, mp_number
   mp_check_mpfi_t(mp, A->data.num);
 }
 void mp_number_negate(mp_number *A) {
-  mpfi_neg (A->data.num, A->data.num);
-  checkZero((mpfi_ptr)A->data.num);
+  mpfi_t c;
+  mpfi_init2(c, precision_bits);
+  mpfi_neg (c, A->data.num);
+  mpfi_set((mpfi_ptr)A->data.num,c);
+  mpfi_clear(c);
 }
 void mp_number_add(mp_number *A, mp_number B) {
   mpfi_add (A->data.num,A->data.num,B.data.num);
@@ -1769,7 +1771,7 @@ void mp_interval_pyth_sub (MP mp, mp_number *ret, mp_number a_orig, mp_number b_
 }
 
 
-@ A new primitive to set an  an |interval| quantity:
+@ A new primitive to set an |interval| quantity:
 
 @c
 void mp_interval_m_interval_set(MP mp, mp_number *ret, mp_number a, mp_number b) {

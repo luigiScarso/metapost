@@ -161,6 +161,7 @@ static int mpfi_remainder_2 (mpfi_t ROP, mpfi_t OP1, mpfi_t OP2) ;
 
 @d mpfi_negative_p(a) (mpfi_is_strictly_neg((a))>0) 
 @d mpfi_positive_p(a) (mpfi_is_strictly_pos((a))>0)
+@d mpfi_overlaps_zero_p(a) (mpfi_cmp_ui(a,0)==0)
 @d mpfi_nonnegative_p(a) (mpfi_is_nonneg((a))>0)
 @d checkZero(dec)  if (mpfi_has_zero(dec) ) { // CHECK or mpfi_is_zero ?
      mpfi_set_d(dec,0.0);
@@ -1704,6 +1705,16 @@ void mp_interval_square_rt (MP mp, mp_number *ret, mp_number x_orig) { /* return
     free(xstr);
 @.Square root...replaced by 0@>;
     mp_error (mp, msg, hlp, true);
+  } else if ( mpfi_overlaps_zero_p((mpfi_ptr)x_orig.data.num)) {
+    char msg[256];
+    const char *hlp[] = {
+           "Since I don't take square roots of intervals that contains negative and positive numbers,",
+           "I'm zeroing this one. Proceed, with fingers crossed.",
+           NULL };
+    char *xstr = mp_interval_number_tostring (mp, x_orig);
+    mp_snprintf(msg, 256, "Square root of interval  [a,b] with a<0 and b>0 that contains %s has been replaced by 0", xstr);
+    free(xstr);
+    mp_error (mp, msg, hlp, true);
   }
   /*mpfi_set_zero(ret->data.num,1); *//* 1 == positive */
   mpfi_set_d(ret->data.num,0.0); 
@@ -1719,8 +1730,10 @@ void mp_interval_pyth_add (MP mp, mp_number *ret, mp_number a_orig, mp_number b_
   mpfi_inits2(precision_bits, a,b, asq, bsq, (mpfi_ptr)0);  
   mpfi_set(a, (mpfi_ptr)a_orig.data.num);
   mpfi_set(b, (mpfi_ptr)b_orig.data.num);
-  mpfi_mul(asq, a, a);
-  mpfi_mul(bsq, b, b);
+  /* mpfi_mul(asq, a, a); */
+  /* mpfi_mul(bsq, b, b); */
+  mpfi_sqr(asq, a); 
+  mpfi_sqr(bsq, b); 
   mpfi_add(a, asq, bsq);
   mpfi_sqrt(ret->data.num, a);
   mp_check_mpfi_t(mp, ret->data.num);
@@ -1739,8 +1752,10 @@ void mp_interval_pyth_sub (MP mp, mp_number *ret, mp_number a_orig, mp_number b_
   if (!(mpfi_cmp(a,b)>0)) {
     @<Handle erroneous |pyth_sub| and set |a:=0|@>;
   } else {
-    mpfi_mul(asq, a, a);
-    mpfi_mul(bsq, b, b);
+  /*  mpfi_mul(asq, a, a); */
+  /*  mpfi_mul(bsq, b, b); */
+    mpfi_sqr(asq, a);
+    mpfi_sqr(bsq, b);
     mpfi_sub(a, asq, bsq);
     mpfi_sqrt(a, a);
   }

@@ -122,10 +122,10 @@ TESTS = tangle.test $(am__EXEEXT_44) ctiedir/ctie.test \
 	$(am__append_34) $(am__append_42) $(am__append_55) \
 	$(am__append_56) $(am__append_58) $(am__append_62) \
 	$(am__EXEEXT_45) $(am__append_68) $(am__append_73) \
-	$(am__append_76) $(am__append_79) $(am__append_84) \
-	$(am__append_87) $(am__append_108) $(am__append_109) \
-	$(am__append_110) $(am__append_111) $(am__append_119) \
-	$(am__append_121) $(am__append_123) libmd5/md5.test
+	$(am__append_76) $(am__append_81) $(am__append_86) \
+	$(am__append_89) $(am__append_110) $(am__append_111) \
+	$(am__append_112) $(am__append_113) $(am__append_121) \
+	$(am__append_123) $(am__append_125) libmd5/md5.test
 @WEB_TRUE@am__append_1 = $(web_programs)
 @WEB_TRUE@am__append_2 = $(web_tests)
 @TEX_TRUE@am__append_3 = tex
@@ -208,66 +208,68 @@ TESTS = tangle.test $(am__EXEEXT_44) ctiedir/ctie.test \
 @UPWEB_TRUE@am__append_76 = $(upweb_tests)
 @EUPTEX_TRUE@am__append_77 = euptex
 @EUPTEX_TRUE@@UPTEX_FALSE@am__append_78 = euptex$(EXEEXT):uptex
-@EUPTEX_TRUE@am__append_79 = $(euptex_tests)
-@EUPTEX_TRUE@am__append_80 = euptrip.diffs
-@EUPTEX_TRUE@am__append_81 = euptrip-clean
-@HITEX_TRUE@am__append_82 = hitex hishrink histretch
-@HITEX_TRUE@am__append_83 = himktables
-@HITEX_TRUE@am__append_84 = $(hitex_tests)
-@MINGW32_TRUE@am__append_85 = \
+@EPTEX_FALSE@@EUPTEX_TRUE@am__append_79 = euptex$(EXEEXT):eptex
+@EPTEX_FALSE@@EUPTEX_TRUE@@PTEX_FALSE@am__append_80 = euptex$(EXEEXT):ptex
+@EUPTEX_TRUE@am__append_81 = $(euptex_tests)
+@EUPTEX_TRUE@am__append_82 = euptrip.diffs
+@EUPTEX_TRUE@am__append_83 = euptrip-clean
+@HITEX_TRUE@am__append_84 = hitex hishrink histretch
+@HITEX_TRUE@am__append_85 = himktables
+@HITEX_TRUE@am__append_86 = $(hitex_tests)
+@MINGW32_TRUE@am__append_87 = \
 @MINGW32_TRUE@	pdftexdir/regex/regex.c \
 @MINGW32_TRUE@	pdftexdir/regex/regex.h
 
-@PDFTEX_TRUE@am__append_86 = pdftex ttf2afm pdftosrc
-@PDFTEX_TRUE@am__append_87 = $(pdftex_tests) $(ttf2afm_tests) \
+@PDFTEX_TRUE@am__append_88 = pdftex ttf2afm pdftosrc
+@PDFTEX_TRUE@am__append_89 = $(pdftex_tests) $(ttf2afm_tests) \
 @PDFTEX_TRUE@	$(pdftosrc_tests)
-@LUATEX_TRUE@am__append_88 = luatex
-@LUATEX_TRUE@@WIN32_TRUE@am__append_89 = call_luatex
-@LUATEX_TRUE@@WIN32_TRUE@am__append_90 = install-luatex-links
-@LUATEX_TRUE@@WIN32_TRUE@am__append_91 = uninstall-luatex-links
-@LUATEX_TRUE@@WIN32_FALSE@am__append_92 = luatex$(EXEEXT):texlua luatex$(EXEEXT):texluac
-@LUAHBTEX_TRUE@am__append_93 = luahbtex
-@LUAHBTEX_TRUE@@WIN32_TRUE@am__append_94 = call_luahbtex
-@LUAHBTEX_TRUE@@WIN32_TRUE@am__append_95 = install-luahbtex-links
-@LUAHBTEX_TRUE@@WIN32_TRUE@am__append_96 = uninstall-luahbtex-links
+@LUATEX_TRUE@am__append_90 = luatex
+@LUATEX_TRUE@@WIN32_TRUE@am__append_91 = call_luatex
+@LUATEX_TRUE@@WIN32_TRUE@am__append_92 = install-luatex-links
+@LUATEX_TRUE@@WIN32_TRUE@am__append_93 = uninstall-luatex-links
+@LUATEX_TRUE@@WIN32_FALSE@am__append_94 = luatex$(EXEEXT):texlua luatex$(EXEEXT):texluac
+@LUAHBTEX_TRUE@am__append_95 = luahbtex
+@LUAHBTEX_TRUE@@WIN32_TRUE@am__append_96 = call_luahbtex
+@LUAHBTEX_TRUE@@WIN32_TRUE@am__append_97 = install-luahbtex-links
+@LUAHBTEX_TRUE@@WIN32_TRUE@am__append_98 = uninstall-luahbtex-links
 # keep texlua[c] as links to luatex unless luatex is not installed.
-@LUAHBTEX_TRUE@@LUATEX_FALSE@@WIN32_FALSE@am__append_97 = luahbtex$(EXEEXT):texlua luahbtex$(EXEEXT):texluac
-@LUAJITTEX_TRUE@am__append_98 = luajittex
-@LUAJITTEX_TRUE@@WIN32_TRUE@am__append_99 = call_luajittex
-@LUAJITTEX_TRUE@@WIN32_TRUE@am__append_100 = install-luajittex-links
-@LUAJITTEX_TRUE@@WIN32_TRUE@am__append_101 = uninstall-luajittex-links
-@LUAJITTEX_TRUE@@WIN32_FALSE@am__append_102 = luajittex$(EXEEXT):texluajit luajittex$(EXEEXT):texluajitc
-@LUAJITHBTEX_TRUE@am__append_103 = luajithbtex
-@LUAJITHBTEX_TRUE@@WIN32_TRUE@am__append_104 = call_luajithbtex
-@LUAJITHBTEX_TRUE@@WIN32_TRUE@am__append_105 = install-luajithbtex-links
-@LUAJITHBTEX_TRUE@@WIN32_TRUE@am__append_106 = uninstall-luajithbtex-links
+@LUAHBTEX_TRUE@@LUATEX_FALSE@@WIN32_FALSE@am__append_99 = luahbtex$(EXEEXT):texlua luahbtex$(EXEEXT):texluac
+@LUAJITTEX_TRUE@am__append_100 = luajittex
+@LUAJITTEX_TRUE@@WIN32_TRUE@am__append_101 = call_luajittex
+@LUAJITTEX_TRUE@@WIN32_TRUE@am__append_102 = install-luajittex-links
+@LUAJITTEX_TRUE@@WIN32_TRUE@am__append_103 = uninstall-luajittex-links
+@LUAJITTEX_TRUE@@WIN32_FALSE@am__append_104 = luajittex$(EXEEXT):texluajit luajittex$(EXEEXT):texluajitc
+@LUAJITHBTEX_TRUE@am__append_105 = luajithbtex
+@LUAJITHBTEX_TRUE@@WIN32_TRUE@am__append_106 = call_luajithbtex
+@LUAJITHBTEX_TRUE@@WIN32_TRUE@am__append_107 = install-luajithbtex-links
+@LUAJITHBTEX_TRUE@@WIN32_TRUE@am__append_108 = uninstall-luajithbtex-links
 # keep texluajit[c] as links to luajittex unless luajittex is not installed.
-@LUAJITHBTEX_TRUE@@LUAJITTEX_FALSE@@WIN32_FALSE@am__append_107 = luajithbtex$(EXEEXT):texluajit luajithbtex$(EXEEXT):texluajitc
-@LUATEX_TRUE@am__append_108 = $(luatex_tests)
-@LUAHBTEX_TRUE@am__append_109 = $(luahbtex_tests)
-@LUAJITTEX_TRUE@am__append_110 = $(luajittex_tests)
-@LUAJITHBTEX_TRUE@am__append_111 = $(luajithbtex_tests)
-@XETEX_TRUE@am__append_112 = xetex
-@XETEX_MACOSX_TRUE@am__append_113 = -DXETEX_MAC
-@XETEX_MACOSX_TRUE@am__append_114 = -std=c++11
-@XETEX_MACOSX_FALSE@am__append_115 = $(FONTCONFIG_INCLUDES)
-@XETEX_MACOSX_FALSE@am__append_116 = $(FONTCONFIG_LIBS)
-@XETEX_MACOSX_TRUE@am__append_117 = \
+@LUAJITHBTEX_TRUE@@LUAJITTEX_FALSE@@WIN32_FALSE@am__append_109 = luajithbtex$(EXEEXT):texluajit luajithbtex$(EXEEXT):texluajitc
+@LUATEX_TRUE@am__append_110 = $(luatex_tests)
+@LUAHBTEX_TRUE@am__append_111 = $(luahbtex_tests)
+@LUAJITTEX_TRUE@am__append_112 = $(luajittex_tests)
+@LUAJITHBTEX_TRUE@am__append_113 = $(luajithbtex_tests)
+@XETEX_TRUE@am__append_114 = xetex
+@XETEX_MACOSX_TRUE@am__append_115 = -DXETEX_MAC
+@XETEX_MACOSX_TRUE@am__append_116 = -std=c++11
+@XETEX_MACOSX_FALSE@am__append_117 = $(FONTCONFIG_INCLUDES)
+@XETEX_MACOSX_FALSE@am__append_118 = $(FONTCONFIG_LIBS)
+@XETEX_MACOSX_TRUE@am__append_119 = \
 @XETEX_MACOSX_TRUE@	xetexdir/XeTeXFontInst_Mac.cpp \
 @XETEX_MACOSX_TRUE@	xetexdir/XeTeXFontInst_Mac.h \
 @XETEX_MACOSX_TRUE@	xetexdir/XeTeXFontMgr_Mac.mm \
 @XETEX_MACOSX_TRUE@	xetexdir/XeTeXFontMgr_Mac.h \
 @XETEX_MACOSX_TRUE@	xetexdir/XeTeX_mac.c
 
-@XETEX_MACOSX_FALSE@am__append_118 = \
+@XETEX_MACOSX_FALSE@am__append_120 = \
 @XETEX_MACOSX_FALSE@	xetexdir/XeTeXFontMgr_FC.cpp \
 @XETEX_MACOSX_FALSE@	xetexdir/XeTeXFontMgr_FC.h
 
-@XETEX_TRUE@am__append_119 = $(xetex_tests)
-@OTANGLE_TRUE@am__append_120 = $(omegaware_programs)
-@OTANGLE_TRUE@am__append_121 = $(OTANGLE_tests) $(OMFONTS_tests)
-@ALEPH_TRUE@am__append_122 = aleph
-@ALEPH_TRUE@am__append_123 = $(aleph_tests)
+@XETEX_TRUE@am__append_121 = $(xetex_tests)
+@OTANGLE_TRUE@am__append_122 = $(omegaware_programs)
+@OTANGLE_TRUE@am__append_123 = $(OTANGLE_tests) $(OMFONTS_tests)
+@ALEPH_TRUE@am__append_124 = aleph
+@ALEPH_TRUE@am__append_125 = $(aleph_tests)
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/web2c-disable.m4 \
@@ -2828,7 +2830,7 @@ NM = @NM@
 NMEDIT = @NMEDIT@
 OBJCXX = @OBJCXX@
 OBJCXXDEPMODE = @OBJCXXDEPMODE@
-OBJCXXFLAGS = @OBJCXXFLAGS@ $(am__append_114)
+OBJCXXFLAGS = @OBJCXXFLAGS@ $(am__append_116)
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
 OTANGLE = @OTANGLE@
@@ -3462,26 +3464,27 @@ CLEANFILES = $(EXTRA_PROGRAMS) $(EXTRA_LIBRARIES) $(EXTRA_LTLIBRARIES)
 TRIPTRAP_CLEAN = $(am__append_8) $(am__append_18) $(am__append_27) \
 	$(am__append_36) $(am__append_44) $(am__append_60) \
 	$(am__append_64) $(am__append_70) $(am__append_75) \
-	$(am__append_81)
+	$(am__append_83)
 TRIPTRAP = $(am__append_7) $(am__append_17) $(am__append_26) \
 	$(am__append_35) $(am__append_43) $(am__append_59) \
 	$(am__append_63) $(am__append_69) $(am__append_74) \
-	$(am__append_80)
+	$(am__append_82)
 bin_links = $(am__append_5) $(am__append_14) $(am__append_15) \
 	$(am__append_24) $(am__append_33) $(am__append_41) \
 	$(am__append_49) $(am__append_54) $(am__append_67) \
 	upbibtex$(EXEEXT):pbibtex updvitype$(EXEEXT):pdvitype \
 	uppltotf$(EXEEXT):ppltotf uptftopl$(EXEEXT):ptftopl \
-	$(am__append_78) $(am__append_92) $(am__append_97) \
-	$(am__append_102) $(am__append_107)
+	$(am__append_78) $(am__append_79) $(am__append_80) \
+	$(am__append_94) $(am__append_99) $(am__append_104) \
+	$(am__append_109)
 install_exe_links = $(am__append_12) $(am__append_22) $(am__append_31) \
 	$(am__append_39) $(am__append_47) $(am__append_52) \
-	$(am__append_90) $(am__append_95) $(am__append_100) \
-	$(am__append_105)
+	$(am__append_92) $(am__append_97) $(am__append_102) \
+	$(am__append_107)
 uninstall_exe_links = $(am__append_13) $(am__append_23) \
 	$(am__append_32) $(am__append_40) $(am__append_48) \
-	$(am__append_53) $(am__append_91) $(am__append_96) \
-	$(am__append_101) $(am__append_106)
+	$(am__append_53) $(am__append_93) $(am__append_98) \
+	$(am__append_103) $(am__append_108)
 NEVER_DIST = `find . $(NEVER_NAMES)` cwebdir/cweave.log \
 	cwebdir/cweave.trs cwebdir/ctwill.log cwebdir/ctwill.trs \
 	cwebdir/refsort.log cwebdir/refsort.trs cwebdir/twinx.log \
@@ -4497,7 +4500,7 @@ libpdftex_a_SOURCES = pdftexdir/avl.c pdftexdir/avl.h \
 	pdftexdir/writejbig2.c pdftexdir/writejpg.c \
 	pdftexdir/writepng.c pdftexdir/writet1.c pdftexdir/writet3.c \
 	pdftexdir/writettf.c pdftexdir/writettf.h pdftexdir/writezip.c \
-	$(am__append_85)
+	$(am__append_87)
 @MINGW32_TRUE@REGEX_INCLUDES = -I$(srcdir)/pdftexdir/regex
 EXTRA_libpdftex_a_SOURCES = pdftexdir/macnames.c \
 	pdftexdir/regex/regcomp.c pdftexdir/regex/regex_internal.c \
@@ -5206,12 +5209,12 @@ libxetex = libxetex.a
 xetex_cppflags = $(AM_CPPFLAGS) -I$(srcdir)/xetexdir $(ICU_INCLUDES) \
 	$(FREETYPE2_INCLUDES) $(TECKIT_INCLUDES) $(HARFBUZZ_INCLUDES) \
 	$(GRAPHITE2_INCLUDES) $(LIBPNG_INCLUDES) $(ZLIB_INCLUDES) \
-	$(PPLIB_INCLUDES) -I$(srcdir)/libmd5 $(am__append_113) \
-	$(am__append_115)
+	$(PPLIB_INCLUDES) -I$(srcdir)/libmd5 $(am__append_115) \
+	$(am__append_117)
 xetex_ldadd = $(libxetex) $(HARFBUZZ_LIBS) $(GRAPHITE2_LIBS) \
 	$(ICU_LIBS) $(ICU_LIBS_EXTRA) $(TECKIT_LIBS) $(LIBPNG_LIBS) \
 	$(FREETYPE2_LIBS) $(PPLIB_LIBS) $(ZLIB_LIBS) libmd5.a \
-	$(am__append_116)
+	$(am__append_118)
 xetex_dependencies = $(proglib) $(KPATHSEA_DEPEND) $(ICU_DEPEND) \
 	$(TECKIT_DEPEND) $(HARFBUZZ_DEPEND) $(GRAPHITE2_DEPEND) \
 	$(LIBPNG_DEPEND) $(FREETYPE2_DEPEND) $(ZLIB_DEPEND) \
@@ -5258,7 +5261,7 @@ libxetex_a_SOURCES = xetexdir/XeTeXFontInst.cpp \
 	xetexdir/image/jpegimage.h xetexdir/image/mfileio.c \
 	xetexdir/image/mfileio.h xetexdir/image/numbers.c \
 	xetexdir/image/numbers.h xetexdir/image/pngimage.c \
-	xetexdir/image/pngimage.h $(am__append_117) $(am__append_118)
+	xetexdir/image/pngimage.h $(am__append_119) $(am__append_120)
 
 # We must create xetexd.h etc. before building the libxetex_a_OBJECTS.
 libxetex_prereq = xetexd.h $(xetex_dependencies)

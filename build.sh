@@ -149,6 +149,7 @@ $MAKE
 (cd libs/libpng; $MAKE )
 (cd libs/gmp; $MAKE ; $MAKE gmpbuild )
 (cd libs/mpfr; $MAKE ; $MAKE mpfrbuild )
+(cd libs/mpfi; $MAKE ; $MAKE mpfibuild )
 (cd texk/web2c; $MAKE $MPOSTEXE )
 
 # go back

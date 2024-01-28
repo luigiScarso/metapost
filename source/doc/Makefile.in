@@ -103,6 +103,7 @@ am__aclocal_m4_deps = $(top_srcdir)/m4/kpse-cairo-flags.m4 \
 	$(top_srcdir)/m4/kpse-libpng-flags.m4 \
 	$(top_srcdir)/m4/kpse-lt-hack.m4 \
 	$(top_srcdir)/m4/kpse-mktex.m4 \
+	$(top_srcdir)/m4/kpse-mpfi-flags.m4 \
 	$(top_srcdir)/m4/kpse-mpfr-flags.m4 \
 	$(top_srcdir)/m4/kpse-options.m4 \
 	$(top_srcdir)/m4/kpse-pixman-flags.m4 \
@@ -125,23 +126,22 @@ am__aclocal_m4_deps = $(top_srcdir)/m4/kpse-cairo-flags.m4 \
 	$(top_srcdir)/texk/web2c/ac/web2c.ac \
 	$(top_srcdir)/texk/texlive/ac/withenable.ac \
 	$(top_srcdir)/texk/texlive/ac/texlive.ac \
-	$(top_srcdir)/libs/pplib/ac/withenable.ac \
-	$(top_srcdir)/libs/harfbuzz/ac/withenable.ac \
-	$(top_srcdir)/libs/graphite2/ac/withenable.ac \
-	$(top_srcdir)/libs/zziplib/ac/withenable.ac \
+	$(top_srcdir)/libs/mpfi/ac/withenable.ac \
+	$(top_srcdir)/libs/mpfr/ac/withenable.ac \
+	$(top_srcdir)/libs/gmp/ac/withenable.ac \
+	$(top_srcdir)/libs/cairo/ac/withenable.ac \
+	$(top_srcdir)/libs/pixman/ac/withenable.ac \
 	$(top_srcdir)/libs/libpng/ac/withenable.ac \
-	$(top_srcdir)/libs/luajit/ac/withenable.ac \
-	$(top_srcdir)/libs/lua53/ac/withenable.ac \
 	$(top_srcdir)/libs/zlib/ac/withenable.ac \
 	$(top_srcdir)/texk/kpathsea/ac/withenable.ac \
 	$(top_srcdir)/texk/kpathsea/ac/mktex.ac \
 	$(top_srcdir)/texk/kpathsea/ac/kpathsea.ac \
 	$(top_srcdir)/libs/zlib/ac/zlib.ac \
 	$(top_srcdir)/libs/libpng/ac/libpng.ac \
-	$(top_srcdir)/libs/zziplib/ac/zziplib.ac \
-	$(top_srcdir)/libs/graphite2/ac/graphite2.ac \
-	$(top_srcdir)/libs/harfbuzz/ac/harfbuzz.ac \
-	$(top_srcdir)/configure.ac
+	$(top_srcdir)/libs/pixman/ac/pixman.ac \
+	$(top_srcdir)/libs/cairo/ac/cairo.ac \
+	$(top_srcdir)/libs/gmp/ac/gmp.ac \
+	$(top_srcdir)/libs/mpfr/ac/mpfr.ac $(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 DIST_COMMON = $(srcdir)/Makefile.am $(am__DIST_COMMON)

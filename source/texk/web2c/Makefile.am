@@ -131,6 +131,8 @@ $(proglib): $(proglib_sources)
 @GMP_RULE@
 ## Rebuild libmpfr
 @MPFR_RULE@
+## Rebuild libmpfi
+@MPFI_RULE@
 ## Rebuild libxpdf
 @XPDF_RULE@
 ## Rebuild pplib

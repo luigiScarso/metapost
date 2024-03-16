@@ -1,4 +1,4 @@
-## $Id: Makefile.am 65526 2023-01-12 04:40:09Z kakuto $
+## $Id: Makefile.am 69664 2024-02-01 22:56:12Z karl $
 ## Proxy Makefile.am to build MPFR for TeX Live.
 ##
 ##   Copyright 2017 Karl Berry<tex-live@tug.org>

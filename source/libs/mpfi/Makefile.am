@@ -1,7 +1,7 @@
-## $Id: Makefile.am 55819 2020-07-12 10:17:24Z kakuto $
+## $Id: Makefile.am 69664 2024-02-01 22:56:12Z karl $
 ## Proxy Makefile.am to build MPFI for TeX Live.
 ##
-##   Copyright 2022 Luigi Scarso <luigi.scarso@gmail.com>
+##   Copyright 2022-2024 Luigi Scarso <luigi.scarso@gmail.com>
 ##
 ##   This file is free software; the copyright holder
 ##   gives unlimited permission to copy and/or distribute it,

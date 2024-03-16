@@ -1,6 +1,6 @@
-# $Id: kpse-pkgs.m4 64168 2022-08-22 21:33:05Z lscarso $
+# $Id: kpse-pkgs.m4 69664 2024-02-01 22:56:12Z karl $
 # Private Autoconf macros for the TeX Live (TL) tree.
-# Copyright 2016-2020 Karl Berry <tex-live@tug.org>
+# Copyright 2016-2024 Karl Berry <tex-live@tug.org>
 # Copyright 2009-2015 Peter Breitenlohner <tex-live@tug.org>
 #
 # This file is free software; the copyright holder

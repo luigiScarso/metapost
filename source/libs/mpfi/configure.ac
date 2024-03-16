@@ -1,6 +1,7 @@
+dnl $Id: configure.ac 69664 2024-02-01 22:56:12Z karl $
 dnl Process this file with autoconf to produce a configure script.
 dnl
-dnl   Copyright (C) 2022 Luigi Scarso <luigi.scarso@gmail.com>
+dnl   Copyright (C) 2022-2024 Luigi Scarso <luigi.scarso@gmail.com>
 dnl
 dnl   This file is free software; the copyright holder
 dnl   gives unlimited permission to copy and/or distribute it,

@@ -1,5 +1,6 @@
+# $Id: kpse-mpfi-flags.m4 69664 2024-02-01 22:56:12Z karl $
 # Public macros for the TeX Live (TL) tree.
-# Copyright (C) 2022 Luigi Scarso <tex-live@tug.org>
+# Copyright (C) 2022-2024 Luigi Scarso <tex-live@tug.org>
 #
 # This file is free software; the copyright holder
 # gives unlimited permission to copy and/or distribute it,

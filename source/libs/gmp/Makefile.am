@@ -1,7 +1,7 @@
-## $Id: Makefile.am 55816 2020-07-12 08:43:01Z kakuto $
+## $Id: Makefile.am 69664 2024-02-01 22:56:12Z karl $
 ## Proxy Makefile.am to build GNU MP for TeX Live.
 ##
-##   Copyright 2016-2017 Karl Berry <tex-live@tug.org>
+##   Copyright 2016-2024 Karl Berry <tex-live@tug.org>
 ##   Copyright 2014-2015 Peter Breitenlohner <tex-live@tug.org>
 ##   Copyright 2014 Taco Hoekwater <taco@metatex.org>
 ##

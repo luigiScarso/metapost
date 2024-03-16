@@ -1,7 +1,0 @@
-## texk/web2c/synctexdir/am/synctex.am: Makefile fragment for SyncTeX.
-##
-## Copyright (C) 2009-2015 Peter Breitenlohner <tex-live@tug.org>
-## You may freely use, modify and/or distribute this file.
-
-## The SyncTeX tool
-

@@ -1,6 +1,6 @@
 /* mpfitst.c: Basic test for libmpfi
  *
- * Copyright (C) 2022 Luigi Scarso <tex-live@tug.org>
+ * Copyright (C) 2022-2024 Luigi Scarso <tex-live@tug.org>
  * You may freely use, modify and/or distribute this file.
  */
 

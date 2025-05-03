@@ -113,20 +113,31 @@ fi
 #
 cd "$B"
 
+
 if [ "$ONLY_MAKE" = "FALSE" ]
 then
 ../source/configure  $CONFHOST \
     --disable-all-pkgs \
     --disable-shared    \
     --disable-largefile \
-    --disable-ptex \
-    --enable-mp  \
+    --disable-ptex --disable-ptex-synctex --disable-uptex --disable-uptex-synctex --disable-euptex --disable-euptex-synctex \
+    --disable-native-texlive-build \
+    --disable-aleph --disable-hitex --disable-pdftex \
+    --disable-luajittex  --disable-luatex --disable-luajittex --disable-luahbtex  --disable-luajithbtex  \
+    --disable-mf --disable-mf-nowin \
+    --disable-mflua --disable-mflua-nowin --disable-mfluajit --disable-mfluajit-nowin \
+    --disable-pmp  --disable-texprof  --disable-upmp --disable-xetex --disable-xetex-synctex \
+    --disable-synctex \
+    --disable-web-progs \
+    --enable-mp \
     --enable-web2c \
     --enable-compiler-warnings=max \
+    --without-system-potrace \
+    --without-system-luajit \
     --without-system-harfbuzz \
     --without-system-cairo \
     --without-system-libpng \
-    --without-ptexenc \
+    --without-ptex --without-uptex --without-euptex \
     --without-system-ptexenc \
     --without-system-kpathsea \
     --without-system-xpdf \
@@ -144,12 +155,7 @@ fi
 
 
 ##    --without-system-zlib no, poopler conflicts
-$MAKE
-(cd libs/zlib; $MAKE )
-(cd libs/libpng; $MAKE )
-(cd libs/gmp; $MAKE ; $MAKE gmpbuild )
-(cd libs/mpfr; $MAKE ; $MAKE mpfrbuild )
-(cd libs/mpfi; $MAKE ; $MAKE mpfibuild )
+$MAKE 
 (cd texk/web2c; $MAKE $MPOSTEXE )
 
 # go back

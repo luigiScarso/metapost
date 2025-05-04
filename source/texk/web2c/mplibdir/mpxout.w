@@ -4157,7 +4157,7 @@ int mpx_makempx (mpx_options *mpxopt) {
     char **cmdline, **cmdbits;
     char infile[15];
     int retcode, i ;
-    char tmpname[] = "mpXXXXXX";
+    char tmpname[] = "mpXXXXXX\0";
     int cmdlength = 1;
     int cmdbitlength = 1;
     if (!mpxopt->debug) {

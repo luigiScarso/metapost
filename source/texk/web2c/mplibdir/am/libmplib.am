@@ -1,4 +1,4 @@
-## $Id: libmplib.am 72836 2024-11-12 22:39:49Z karl $
+## $Id: libmplib.am 77673 2026-02-08 13:38:54Z ascherer $
 ## texk/web2c/mplibdir/am/libmplib.am: Makefile fragment for libmplib.
 ##
 ## Copyright 2015-2022 Luigi Scarso <tex-live@tug.org>

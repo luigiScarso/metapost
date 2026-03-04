@@ -113,13 +113,13 @@ fi
 #
 cd "$B"
 
+##    --disable-largefile \
 
 if [ "$ONLY_MAKE" = "FALSE" ]
 then
 ../source/configure  $CONFHOST \
     --disable-all-pkgs \
     --disable-shared    \
-    --disable-largefile \
     --disable-ptex --disable-ptex-synctex --disable-uptex --disable-uptex-synctex --disable-euptex --disable-euptex-synctex \
     --disable-native-texlive-build \
     --disable-aleph --disable-hitex --disable-pdftex \

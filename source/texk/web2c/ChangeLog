@@ -1,3 +1,157 @@
+2026-12-26  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* tex.ch (set_shape): check for large values that wrap to small
+	negative numbers, causing a loop of the error "Illegal unit of
+	measure (pt inserted)".
+        * tests/parshapewrap.test: new test.
+	* am/texmf.am (tex_tests): add it.
+	(Also, from Karl: make all tex_tests depend on tex$(EXEEXT).)
+	https://tug.org/pipermail/tex-k/2026-August/004377.html (thread)
+	r81735
+
+2026-12-25  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* dvitype.ch (error_seen): new variable.
+	(error): set it.
+	(final_end): exit with bad status if set.
+	* tests/unbalanced.dvi: new file.
+	* dvitype.test: run on unbalanced.dvi.
+	* euptexdir/eptriptest.test,
+	* euptexdir/euptriptest.test,
+	* triptest.test: some dvitype calls now expected to fail.
+	* am/web.am (EXTRA_DIST): add unbalanced.dvi.
+
+	* gftype.ch: likewise.
+	* gftype.test: run on badpostptr.gf.
+	* tests/badpostptr.gf: new file.
+	* mfluadir/mfluatraptest.test,
+	* mfluajitdir/mfluajittraptest.test,
+	* mftraptest.test: some gftype calls now expected to fail.
+	* am/web.am (EXTRA_DIST): add badpostptr.gf.
+
+	https://tug.org/pipermail/tex-k/2026-August/004383.html
+	(and surrounding threads). r81724.
+	
+2026-12-21  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* tftopl.ch (final_end): if not perfect then uexit(1).
+	* tftopl.test: also test bad exit status if the input was repaired.
+	* vftovp.ch, vftovp.test: likewise.
+        * tests/tftopl-badheight.tfm,
+        * tests/vftovp-badheight.tfm,
+        * tests/vftovp-badheight.vf: new test files.
+	* am/web.am (DISTCLEANFILES, EXTRA_DIST): add test and generated files.
+	https://tug.org/pipermail/tex-k/2026-August/004391.html
+	(and surrounding threads)
+
+2026-12-21  Andreas Scherer  <https://ascherer.github.io>
+
+	* ctangleboot.cin: New CWEB 4.12.3 release.
+
+2026-12-13  Karl Berry  <karl@freefriends.org>
+
+	* bibtex.ch (str_ends_with): check case-insensitively.
+	(print_bst_name): do not print the s_bst_extension if
+	bst_str already ends with it.
+	* tests/bibtex-suffix.test: new test.
+	* am/web.am (web_tests): add bibtex-suffix.test.
+	(bibtex-suffix.log): depend on bibtex.
+	See companion kpathsea changes. Report from Ji Luo,
+	https://tug.org/pipermail/biblio/2026q4/000081.html
+
+2026-12-12  Karl Berry  <karl@freefriends.org>
+
+	* tex.ch (sup_pool_size): increase to 2147483639,
+	which is the maximum constant value allowed by (web2c)'s tangle.
+	Since it's just a bound, not an array size, we can max it out.
+	* tests/sup-pool.test: new script to exercise sup_pool_size
+	(not installed in the Makefiles). Report from Nasser,
+	https://tug.org/pipermail/tex4ht/2026q3/003876.html
+
+2026-12-12  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* tex.ch (format_engine),
+	* mf.ch (base_engine): abort if engine name length is zero.
+	* tests/zerofmtname.test,
+	* tests/zerobase.base,
+	* tests/zerofmt.fmt: new test and auxiliary files.
+	* am/texmf.am (tex_tests): add it.
+	https://tug.org/pipermail/tex-k/2026-October/004396.html
+
+2026-11-24  Karl Berry  <karl@freefriends.org>
+
+	* tftopl.ch ([78] l.1258): complain if spurious values
+	crept into the .tfm.
+	* tests/fontgap.test: test both TeX and tftopl.
+	* tests/fontgap-bad.tfm: the bad tfm.
+	* tests/fontgap.tfm: the good tfm.
+	* am/texmf.am (tex_tests): add fontgap.test.
+	(fontgap.log): new target, depending on tex and tftopl.
+	* NEWS: mention this.
+	Fix from drf; report from doogwoo,
+	https://tug.org/pipermail/tex-k/2026-July/004373.html
+
+	* tftopl.ch ([99] l.1579): uexit(1) if not perfect, as in the
+	above new case. Other cases already replaced goto final_end
+	with uexit(1), but this is cleaner.
+
+2026-09-16  Karl Berry  <karl@freefriends.org>
+
+	* configure.ac (KPSE_KPATHSEA_PATHS_H): replace inline check
+	with call to new m4 macro, so xdvipsk can also use it.
+	Suggestion from Florian Schmaus,
+	https://github.com/TeX-Live/texlive-source/pull/85
+
+2026-07-26  Andreas Scherer  <https://ascherer.github.io>
+
+	* Makefile.in: autoreconf
+	* mplibdir/am/libmplib.am: Add infrastructure for TFMIN.
+	* pmpostdir/am/pmpost.am: Adapt PTFMIN to upstream changes.
+
+2026-07-22  Andreas Scherer  <https://ascherer.github.io>
+
+	* Makefile.in,
+	* am/cweb.am: Actually add the new script to the other two.
+
+2026-07-18  Andreas Scherer  <https://ascherer.github.io>
+
+	* am/cweb.am (dist_bin_SCRIPTS): new script cwebdir/ctwill-refsort2.
+
+2026-01-09  Andreas Scherer  <https://ascherer.github.io>
+
+	* patgen.web: more sorting fixes in the "names of the sections".
+
+2026-06-19  Karl Berry  <karl@freefriends.org>
+
+	* tex.ch (scan_file_name): do not ignore \relax before looking for
+	the filename, as this allows recursive \input. The main part of
+	this change was accidentally committed in r78759 (2026-04-20)
+	as part of an unrelated change. Today's change just tinkers with
+	the comments, adds test files (not run by make check) and removes
+	an apparently-unneeded assignment name_in_progress:=false.	       
+	* NEWS: mention this.
+	* tests/inputtop.tex,
+	* tests/inputsub.tex: test recursive \input.
+
+2026-04-20  Karl Berry  <karl@freefriends.org>
+
+	* configure.ac [XeTeX]: ICU 76 requires C++17, so XeTeX does too.
+	From Norbert.
+	https://sourceforge.net/p/xetex/bugs/205/
+
+2026-04-12  Karl Berry  <karl@freefriends.org>
+
+	* am/bootstrap.am (ctangleboot_DEPENDENCIES): add
+	cwebdir/ctang-w2c.ch cwebdir/comm-w2c.ch, attempting to alleviate
+	a report from Andreas. The same should be done for cwebboot, somehow.
+
+2026-03-22  Karl Berry  <karl@freefriends.org>
+
+	* tangle-sh.in (recovering),
+	* ctangleboot-sh.in (recovering): abort if the $stamp.lock/
+	directory (e.g., common-ctangle.lock) still exists after 180 sec,
+	since if it's gone on that long presumably it's never going to work.
+
 2026-03-02  Karl Berry  <karl@tug.org>
 
 	* TL'26 release.
@@ -335,7 +489,7 @@
 	* patgen.ch,
 	* patgen.web,
 	* pktogf.ch,
-	* pktogf.web: Fix sorting order in 'other' WEB codees.
+	* pktogf.web: Fix sorting order in 'other' WEB programs.
 
 2024-08-31  Andreas Scherer  <https://ascherer.github.io>
 

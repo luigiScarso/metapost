@@ -1,4 +1,4 @@
-## $Id: hitex.am 76798 2025-11-09 18:34:39Z karl $
+## $Id: hitex.am 81469 2026-12-08 11:08:23Z mruckert $
 ## texk/web2c/hitexdir/am/hitex.am: Makefile fragment for HiTeX
 ##
 ## Copyright 2021-2025 Martin Ruckert <ruckert@cs.hm.edu>

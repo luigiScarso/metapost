@@ -1,7 +1,7 @@
-## $Id: Makefile.am 78217 2026-03-01 02:26:07Z karl $
+## $Id: Makefile.am 81703 2026-12-23 20:06:02Z karl $
 ## Makefile.am for the TeX Live subdirectory texk/texlive/linked_scripts/
 ##
-## Copyright 2016-2025 Karl Berry <tex-live@tug.org>
+## Copyright 2016-2026 Karl Berry <tex-live@tug.org>
 ## Copyright 2009-2015 Peter Breitenlohner <tex-live@tug.org>
 ## You may freely use, modify and/or distribute this file.
 ##
@@ -14,6 +14,9 @@ scripts-list: Makefile
 	@for f in $(nobase_dist_texmf_scripts_SCRIPTS); do echo "$$f"; done >>$@
 	@echo "'" >>$@
 	cmp -s $(srcdir)/scripts.lst $@ || cp -f $@ $(srcdir)/scripts.lst
+# Also want to update scripts-targets.lst, so, weirdly:
+	$(MAKE) install-data-hook >linked_scripts_install.out
+	cd $(srcdir) && ls -l scripts.lst scripts-targets.lst
 
 # Hard to remember the target name different from final file name.
 scripts-lst:
@@ -115,6 +118,7 @@ texmf_other_scripts = \
 	bib2gls/datatool2bib.sh \
 	bibcop/bibcop.pl \
 	bibtexperllibs/ltx2unitxt \
+	bibupdate/bibupdate.py \
 	bookshelf/bookshelf-listallfonts \
 	bookshelf/bookshelf-mkfontsel \
 	bundledoc/arlatex \
@@ -128,11 +132,9 @@ texmf_other_scripts = \
 	cluttex/cluttex.lua \
 	context/perl/mptopdf.pl \
 	convbkmk/convbkmk.rb \
+	crossrefware/addbibinfo.pl \
 	crossrefware/bbl2bib.pl \
-	crossrefware/bibdoiadd.pl \
-	crossrefware/bibmradd.pl \
 	crossrefware/biburl2doi.pl \
-	crossrefware/bibzbladd.pl \
 	crossrefware/ltx2crossrefxml.pl \
 	ctan-o-mat/ctan-o-mat.pl \
 	ctanify/ctanify \
@@ -143,6 +145,7 @@ texmf_other_scripts = \
 	dosepsbin/dosepsbin.pl \
 	dviasm/dviasm.py \
 	dviinfox/dviinfox.pl \
+	dvisirule/dvisirule.lua \
 	easydtx/edtx2dtx.pl \
 	ebong/ebong.py \
 	eolang/eolang.pl \
@@ -162,6 +165,7 @@ texmf_other_scripts = \
 	glossaries/makeglossaries \
 	glossaries/makeglossaries-lite.lua \
 	hyperxmp/hyperxmp-add-bytecount.pl \
+	import-citation-cff/cfflatexpand \
 	jfmutil/jfmutil.pl \
 	ketcindy/ketcindy.pl \
 	kotex-utils/jamo-normalize.pl \
@@ -187,8 +191,9 @@ texmf_other_scripts = \
 	luafindfont/luafindfont.lua \
 	luaotfload/luaotfload-tool.lua \
 	lwarp/lwarpmk.lua \
-	makedtx/makedtx.pl \
+	make-paper-tarball/make-paper-tarball \
 	make4ht/make4ht \
+	makedtx/makedtx.pl \
 	markdown/markdown2tex.lua \
 	match_parens/match_parens \
 	mathspic/mathspic.pl \
@@ -231,6 +236,7 @@ texmf_other_scripts = \
 	runtexfile/runtexfile.lua \
 	runtexshebang/runtexshebang.lua \
 	show-pdf-tags/show-pdf-tags.lua \
+	spanish-mathml-intent/spmmli-tool.lua \
 	spix/spix.py \
 	splitindex/splitindex.pl \
 	sqltex/sqltex \
@@ -239,6 +245,7 @@ texmf_other_scripts = \
 	svn-multi/svn-multi.pl \
 	tex4ebook/tex4ebook \
 	texblend/texblend \
+	texchanges/texchanges-merge.py \
 	texcount/texcount.pl \
 	texdef/texdef.pl \
 	texdiff/texdiff \
@@ -259,6 +266,7 @@ texmf_other_scripts = \
 	texlive/updmap-user.sh \
 	texlive/updmap.pl \
 	texlive-extra/e2pall.pl \
+	texlive-pkgassist/tlpkgassist \
 	texliveonfly/texliveonfly.py \
 	texloganalyser/texloganalyser \
 	texlogfilter/texlogfilter \
@@ -279,8 +287,14 @@ nobase_dist_texmf_scripts_SCRIPTS = \
 	$(texmf_shell_scripts) \
 	$(texmf_other_scripts)
 
-## Symlinks within $(bindir): FILE:LINK here means "ln -s FILE LINK" is done.
+# Symlinks within $(bindir): FILE:LINK here means "ln -s FILE LINK" is done.
+# When adding/removing/changing anything here, must also update ctan2tds
+# (the doscripts fn). Please fix! ctan2tds should read this Makefile[.am]
+# or the scripts-targets.lst file.
 bin_links = \
+	addbibinfo:bibdoiadd \
+	addbibinfo:bibmradd \
+	addbibinfo:bibzbladd \
 	allcm:allec \
 	cluttex:clxelatex \
 	cluttex:cllualatex \
@@ -345,7 +359,8 @@ else !WIN32
 	  echo 'unable to compute relative path for linked scripts' >&2; \
 	  exit 1; \
 	fi; \
-	cd $(DESTDIR)$(bindir) && \
+	echo "linked_scripts(install-data-hook): updating in $(DESTDIR)$(bindir)"; \
+	cd "$(DESTDIR)$(bindir)" && \
 	  for s in $(nobase_dist_texmf_scripts_SCRIPTS); do \
 	    target=`basename $$s | tr '[A-Z]' '[a-z]'`; \
 ## We can't portably use fgrep or egrep or grep -E or ere patterns,

@@ -62,6 +62,9 @@ boolean must_exist = false;
 /* The program name, for `.PROG' construct in texmf.cnf.  (-program) */
 string progname = NULL;
 
+/* argv[0], set at the beginning, since we need it to set the program_name */
+string argv0 = NULL;
+
 /* Safe input and output names to check. (-safe-in-name, -safe-out-name) */
 string safe_in_name = NULL;
 string safe_out_name = NULL;
@@ -216,6 +219,9 @@ find_format (kpathsea kpse, string name, boolean is_filename)
 
   } else if (FILESTRCASEEQ (name, "config.ps")) {
     ret = kpse_dvips_config_format;
+  } else if (FILESTRCASEEQ (name, "dvipdfmx.cfg")) {
+    ret = kpse_program_text_format;
+    kpathsea_set_program_name (kpse, argv0, progname ? progname : "dvipdfmx");
   } else if (FILESTRCASEEQ (name, "fmtutil.cnf")) {
     ret = kpse_web2c_format;
   } else if (FILESTRCASEEQ (name, "glyphlist.txt")) {
@@ -547,7 +553,7 @@ help_formats (kpathsea kpse, string *argv)
   int f; /* kpse_file_format_type */
 
   /* Have to set this for init_format to work.  */
-  kpathsea_set_program_name (kpse, argv[0], progname);
+  kpathsea_set_program_name (kpse, argv0, progname);
 
   puts (kpathsea_version_string); 
   puts ("\nRecognized Kpathsea format names and their (abbreviations) and suffixes:");
@@ -608,6 +614,21 @@ help_formats (kpathsea kpse, string *argv)
 
 
 /* Reading the options.  */
+
+/* A couple options allow invoking arbitrary other programs, so require
+   the user to set an envvar declaring them ok.  */
+
+static void
+assert_insecure (const_string option)
+{
+  string var = getenv ("KPSEWHICH_INSECURE");
+  if (!var || ! *var) {
+    fprintf (stderr,
+             "kpsewhich: option requires KPSEWHICH_INSECURE to be set: %s\n",
+             option);
+    exit (EXIT_FAILURE);
+  }
+}
 
 /* This macro tests whether getopt found an option ``A''.
    Assumes the option index is in the variable `option_index', and the
@@ -680,6 +701,7 @@ read_command_line (kpathsea kpse, int argc, string *argv)
       xputenv ("texmf_casefold_search", "1");      
 
     } else if (ARGUMENT_IS ("cnf-line")) {
+      assert_insecure ("-cnf-line");
       if (user_cnf_lines == NULL) {
         user_cnf_nlines = 1;
         user_cnf_lines = xmalloc (sizeof (const_string));
@@ -719,6 +741,7 @@ read_command_line (kpathsea kpse, int argc, string *argv)
       help_formats (kpse, argv);
 
     } else if (ARGUMENT_IS ("mktex")) {
+      assert_insecure ("-mktex");
       kpathsea_maketex_option (kpse, optarg, true);
       must_exist = 1;  /* otherwise it never gets called */
 
@@ -774,7 +797,7 @@ read_command_line (kpathsea kpse, int argc, string *argv)
       puts ("Copyright 2026 Karl Berry & Olaf Weber.\n\
 License LGPLv2.1+: GNU Lesser GPL version 2.1 or later <https://gnu.org/licenses/lgpl.html>\n\
 This is free software: you are free to change and redistribute it.\n\
-There is NO WARRANTY, to the extent permitted by law.\n");
+There is NO WARRANTY, to the extent permitted by law.");
       exit (0);
     }
 
@@ -856,11 +879,12 @@ main (int argc,  string *argv)
 #endif /* WIN32 */
   unsigned unfound = 0;
   kpathsea kpse = kpathsea_new ();
+  argv0 = argv[0]; /* so we can set_program_name any time */
 
   /* Read options, then dependent initializations.  */
   read_command_line (kpse, argc, argv);
 
-  kpathsea_set_program_name (kpse, argv[0], progname);
+  kpathsea_set_program_name (kpse, argv0, progname);
 #ifdef WIN32
   if(strstr(kpse->program_name,"xetex") || strstr(kpse->program_name,"xelatex")
      || strstr(kpse->program_name,"uptex") || strstr(kpse->program_name,"uplatex")

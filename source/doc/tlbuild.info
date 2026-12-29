@@ -1,4 +1,4 @@
-This is tlbuild.info, produced by makeinfo version 7.2 from
+This is tlbuild.info, produced by makeinfo version 7.0.2 from
 tlbuild.texi.
 
 This file documents the TeX Live build system and more.
@@ -59,7 +59,7 @@ File: tlbuild.info,  Node: Introduction,  Next: Overview of build system,  Prev:
 1 Introduction
 **************
 
-This manual (dated January 2026) corresponds to the TeX Live 2026
+This manual (dated September 2026) corresponds to the TeX Live 2026
 release.
 
    This manual is aimed at system installers and programmers, and
@@ -87,9 +87,9 @@ documentation resources, such as:
    * The TeX Live user manual: <https://tug.org/texlive/doc.html>, or
      run 'texdoc texlive'.
 
-   * Other TeX-related Texinfo manuals (*note (web2c)Top::, *note
-     (kpathsea)Top::, etc.): <https://tug.org/texinfohtml/>, or check
-     the 'TeX' category in the GNU Info system.
+   * Other TeX-related Texinfo manuals (*note (web2c)::, *note
+     (kpathsea)::, etc.): <https://tug.org/texinfohtml/>, or check the
+     'TeX' category in the GNU Info system.
 
    * Package documentation:
      <https://tug.org/texlive/Contents/live/doc.html>, or the 'doc.html'
@@ -169,11 +169,12 @@ Python.
      notably FreeType.  Automake/Autoconf output in general, and the
      TL-maintained directories, work with any reasonable 'make'.(1)
 
-   * A C++11 compiler is similarly required because of the third-party
-     libraries ICU and HarfBuzz (at least); the program 'dvisvgm' also
-     requires C++11.  It is possible to build what remains with older
-     compilers, but you have to remove the C++11-dependent sources.
-     *Note Build one package::.
+   * The ICU and HarfBuzz libraries, as well as the 'dvisvgm' program,
+     generally require newer compilers than the rest of the tree (*note
+     C standards::).  ICU is generally the most aggressive here: see
+     <https://unicode-org.github.io/icu/userguide/icu4c/build.html>.  It
+     is possible to build other parts of TL with older compilers, but
+     you have to remove these sources; *note Build one package::.
 
    * Python is required by ICU tests.  (If you know how to disable these
      tests and thus eliminate the requirement, please write.)
@@ -181,10 +182,11 @@ Python.
    A few programs in the tree have additional requirements:
 
 'web2c'
-     requires 'perl' for some tests run by 'make check'.  Incidentally,
-     the TeX Live installer ('install-tl') and manager ('tlmgr') are
-     also written in Perl, but this does not matter for compiling the
-     sources.
+     requires 'perl' for some tests run by 'make check'.  (Patches to
+     change these tests to be shell scripts would be welcome.)
+     Incidentally, the TeX Live installer ('install-tl') and manager
+     ('tlmgr') are also written in Perl, but this does not matter for
+     compiling the sources.
 
 'xdvik'
 'xpdfopen'
@@ -221,9 +223,9 @@ expect:
 
    If you haven't modified any source files, and infrastructure tools
 such as 'autoconf' or 'makeinfo' are still being run, check your
-timestamps--notably, 'use-commit-times' must be set to 'yes' in your
-Subversion configuration (*note Build system tools::).  No
-infrastructure tools are needed to do a normal build (barring bugs).
+timestamps: notably, 'use-commit-times' must be set to 'yes' in your
+Subversion configuration (*note Build system tools::).  No such
+infrastructure tools are needed to do a normal build, barring bugs.
 
    ---------- Footnotes ----------
 
@@ -428,8 +430,8 @@ checked.  One notable case: if a (non-MacOS) system does not have
 'configure' will terminate even with '--disable-xetex'.  To proceed
 without such dependencies, specify '--enable-missing' also.
 
-   As of 2022, HarfBuzz also requires C++11.  Therefore even more would
-have to be disabled and removed, notably including 'luahbtex', the
+   HarfBuzz also requires C++11 (or perhaps newer).  Therefore even more
+would have to be disabled and removed, notably including 'luahbtex', the
 standard engine used for LuaLaTeX.  Removing that would not be
 acceptable for builds intended for distribution; but perhaps for testing
 the above information could still be useful.
@@ -868,11 +870,11 @@ many extra hassles, so don't do that, tempting as it may be.
 
    Currently the versions we use are:
 
-     autoconf (GNU Autoconf) 2.72
-     automake (GNU automake) 1.18.1
+     autoconf (GNU Autoconf) 2.73
+     automake (GNU automake) 1.20
      bison (GNU Bison) 3.8.2
      flex 2.6.0
-     ltmain.sh (GNU libtool) 2.5.4
+     ltmain.sh (GNU libtool) 2.6.2
      m4 (GNU M4) 1.4.21
      makeinfo (GNU texinfo) 7.2
 
@@ -1258,7 +1260,7 @@ File: tlbuild.info,  Node: kpathsea library,  Prev: freetype library,  Up: Libra
 -----------------------------------------------
 
 This is one of the TeX-specific libraries that are maintained as part of
-TeX Live (*note (kpathsea)Top::); the other is 'ptexenc'.  These TeX
+TeX Live (*note (kpathsea)::); the other is 'ptexenc'.  These TeX
 libraries are Libtool libraries (static and/or shared) and are installed
 by 'make install' together with the programs.  They are, however, not
 part of the TL DVD as distributed by TeX user groups, and have never
@@ -1385,7 +1387,8 @@ TL build system.
 
    A new package directory 'foo' should be placed under
 'Build/source/texk/' if it uses Kpathsea (or another TeX-specific
-library), or under 'Build/source/utils' if it does not.
+library; *note kpathsea library::), or under 'Build/source/utils' if it
+does not.
 
    The new directory should normally have the original sources, modified
 only with changes necessary for TL, in a subdirectory 'foo/foo-src'.
@@ -1397,8 +1400,9 @@ etc.  Please maintain 'foo/ChangeLog' for all TL changes.
    It is also possible to add a package which is configured with
 Autoconf (or another 'make'-based system) and not Automake.  The package
 must still support the standard 'make' variables and targets, and
-'VPATH' builds (*note (automake)VPATH Builds::).  For Autoconf-only
+'VPATH' builds (*note (automake)VPATH Builds::).  For such Autoconf-only
 packages, it is probably not sensible to use a 'foo-src' subdirectory.
+To date, no such Autoconf-only programs have been added.
 
 * Menu:
 
@@ -1413,13 +1417,13 @@ File: tlbuild.info,  Node: Adding a new program module,  Next: Adding a new engi
 6.6.1 Adding a new program module
 ---------------------------------
 
-A TeX-specific program module in a subdirectory 'texk/PROG' may use the
-TeX-specific libraries and is included by adding its name 'PROG' to the
-M4 list 'kpse_texk_pkgs' defined in 'm4/kpse-pkgs.m4'.
+To add a new TeX-specific program module in a subdirectory 'texk/PROG',
+add 'PROG' to the M4 list 'kpse_texk_pkgs' defined in 'm4/kpse-pkgs.m4'.
+It may use the TeX-specific libraries, notably Kpathsea.
 
-   A generic program module in a subdirectory 'utils/PROG' must not use
-the TeX-specific libraries, notably Kpathsea, and is included by adding
+   To add a generic program module in a subdirectory 'utils/PROG' adding
 its name 'PROG' to the M4 list 'kpse_utils_pkgs' in 'm4/kpse-pkgs.m4'.
+It must not use the TeX-specific libraries, notably Kpathsea.
 
    In either case, the subdirectory 'texk/PROG' or 'utils/PROG' must
 include a file 'ac/withenable.ac' which contains a call to the M4 macro
@@ -1481,6 +1485,7 @@ new TL source directory ('texk/newprog' or 'utils/newprog'):
      upstream so that we don't have to maintain them forever.
 
 'ChangeLog'
+'TLpatches/ChangeLog'
      Record all TL-specific changes, now and in the future.
 
    After populating the new TL source directory ('.../newprog/', in the
@@ -1491,7 +1496,7 @@ package, 'svn add' the necessary files, including the generated
 'autom4te.cache'.  (This is so people checking out the TL source tree do
 not have to run any autotools, but can simply run 'configure'.)
 
-   To reiterate: do not fail to commit the generated 'configure' and
+   To emphasize: do not fail to commit the generated 'configure' and
 other files.  The m4 code in 'kpse-pkgs.m4' uses the existence of
 'configure' to determine whether to descend into (and configure) a given
 subdirectory.
@@ -2131,44 +2136,47 @@ File: tlbuild.info,  Node: Coding conventions,  Next: Continuous integration,  P
 8 Coding conventions
 ********************
 
-Ideally, building all of TeX Live with '--enable-compiler-warnings=max'
-should produce no (GCC) compiler warnings at all.  In spite of
-considerable efforts into that direction we are still far from that goal
-and there are reasons that we may never fully reach it.  Below are some
-rules about declarations of functions or variables and the use of
-'const'.  These rules should be applied to the code maintained in the
-TeX Live tree and for other packages whose maintainers are willing to
-accept patches.
+This chapter gives some information about C and C++ coding for TeX Live:
+standards applicability, static vs. extern declarations, and use of
+'const'.  These conventions should be applied to code maintained in the
+TeX Live tree.
 
 * Menu:
 
-* Declarations and definitions::
+* C standards::
+* Static vs. extern declarations::
 * Const::
 
 
-File: tlbuild.info,  Node: Declarations and definitions,  Next: Const,  Up: Coding conventions
+File: tlbuild.info,  Node: C standards,  Next: Static vs. extern declarations,  Up: Coding conventions
 
-8.1 Declarations and definitions
-================================
+8.1 C standards
+===============
 
-C standards
-...........
+In general, TeX Live should be compilable with a wide range of C and C++
+standards (no other compiled programming languages are currently used in
+TL). C99 is required to compile LuaTeX (at least), and ICU, HarfBuzz,
+and 'dvisvgm' (at least) require considerably newer compilers; we won't
+try to list their constantly-changing requirements here, but see
+<https://unicode-org.github.io/icu/userguide/icu4c/build.html> for ICU,
+or the respective source code in 'libs/icu', etc.
 
-The TeX Live build system no longer supports pre-ANSI C compilers.  Thus
-all function prototypes and definitions must conform to the ANSI C
-standard (including 'void' in the declaration of C functions with no
-parameters).  On the other hand, TL is built for a wide variety of
-systems, not all of which support the C99 standard.  Therefore using C99
-features should be avoided if that can easily be done.  In particular, C
-code must not contain declarations after statements or C++-style
-comments.
+   Since some people compile smaller subsets of TL, these are not
+overall requirements for the entire code base.  On the other hand, TL
+must stay compilable with (but not require) the newest compilers and
+standards, since some people will work with those.
 
-   If some C99 (or later) constructs must be used, the module should
-verify that they are available and otherwise provide an alternative.
-For example, the module 'texk/chktex' uses the C99 function 'stpcpy()'
-that may or may not be available on a particular system.  It uses
-'AC_CHECK_DECLS([stpcpy])' in 'configure.ac' to test this, and provides
-a perhaps less efficient alternative (in the file 'Utility.h'):
+   Since most of TL can be compiled with any ANSI C compiler, it is best
+not to gratuitously use features of later standards versions.  For
+example, avoid declarations after statements and C++-style '//' comments
+in C code wherever possible.  Pre-ANSI compilers are not supported.
+
+   Ideally, alternatives for functions not available on all systems
+should be provided.  For example, the module 'texk/chktex' uses the C99
+function 'stpcpy()' that may or may not be available on a particular
+system.  It uses 'AC_CHECK_DECLS([stpcpy])' in 'configure.ac' to test
+this, and provides a perhaps less efficient alternative (in the file
+'Utility.h'):
 
      #if !(defined HAVE_DECL_STPCPY && HAVE_DECL_STPCPY)
      static inline char *stpcpy(char *dest, const char *src)
@@ -2177,34 +2185,31 @@ a perhaps less efficient alternative (in the file 'Utility.h'):
      }
      #endif
 
-Static functions
-................
+
+File: tlbuild.info,  Node: Static vs. extern declarations,  Next: Const,  Prev: C standards,  Up: Coding conventions
+
+8.2 Static vs. extern declarations
+==================================
 
 Functions used in only one file should be declared 'static'; they
 require no prototype except in forward declarations.
 
-Extern functions
-................
-
-Functions not declared 'static', usually because they are used in
+   Functions not declared 'static', usually because they are used in
 several files, require an ('extern') prototype in exactly one header
 file, which is included in the file defining the function and in all
-files using that function--this is the only way to guarantee consistency
-between definition and use.  There should be no 'extern' declarations
-sprinkled throughout the C code (with or without comments as to where
-that function is defined).
+files using that function--this is the only reliable way to guarantee
+consistency between definition and use.  There should be no 'extern'
+declarations sprinkled throughout the C code (with or without comments
+as to where that function is defined).
 
-Variable declarations
-.....................
-
-The declaration of global variables follows analogous rules: they are
+   The declaration of global variables follows analogous rules: they are
 either declared 'static' if used in only one file or declared 'extern'
 in exactly one header and instantiated in exactly one file.
 
 
-File: tlbuild.info,  Node: Const,  Prev: Declarations and definitions,  Up: Coding conventions
+File: tlbuild.info,  Node: Const,  Prev: Static vs. extern declarations,  Up: Coding conventions
 
-8.2 Const
+8.3 Const
 =========
 
 The 'const' feature of C is valuable, but easy to mis-use.
@@ -2251,18 +2256,17 @@ File: tlbuild.info,  Node: Continuous integration,  Next: install-tl,  Prev: Cod
 9 Continuous integration
 ************************
 
-The TeX Live sources are subjected to continuous integration testing on
-Travis-CI (<https://travis-ci.org/TeX-Live/texlive-source>) via a
-git-svn mirror of the sources that is pushed to Github
-(<https://github.com/TeX-Live/texlive-source>).  The git-svn mirror is
-updated (currently) at 30 minute intervals, and only the last commit
-pushed is tested on Travis-CI.
+The TeX Live sources are subjected to continuous integration (CI)
+testing via a git-svn mirror of the sources that is pushed to Github
+(<https://github.com/TeX-Live/texlive-source>).  The git-svn mirror
+operates on the host 'texlive.info', and is updated at five-minute
+intervals.  Details below.
 
 * Menu:
 
 * Transfer from Subversion to Github::
 * Automatic update of the Git mirror::
-* CI testing on Travis-CI::
+* CI testing::
 * Releases on Github::
 
 
@@ -2312,49 +2316,47 @@ from the local 'master' (not the one on Github) to Subversion, back to
 'master' on 'texlive.info', and from there to Github.
 
 
-File: tlbuild.info,  Node: Automatic update of the Git mirror,  Next: CI testing on Travis-CI,  Prev: Transfer from Subversion to Github,  Up: Continuous integration
+File: tlbuild.info,  Node: Automatic update of the Git mirror,  Next: CI testing,  Prev: Transfer from Subversion to Github,  Up: Continuous integration
 
 9.2 Automatic update of the Git mirror
 ======================================
 
-_admin_ has installed a cron job on 'texlive.info' running every 30
-minute which essentially runs 'git svn rebase' and 'git push' in the
+_admin_ has installed a cron job on 'texlive.info' running every few
+minutes, which essentially does 'git svn rebase' and 'git push' in the
 'master' branch of the checkout.  The first command fetches the changes
 from the Subversion repository and updates the 'master' branch with
 them, and the second pushes changes (if any) to Github.
 
 
-File: tlbuild.info,  Node: CI testing on Travis-CI,  Next: Releases on Github,  Prev: Automatic update of the Git mirror,  Up: Continuous integration
+File: tlbuild.info,  Node: CI testing,  Next: Releases on Github,  Prev: Automatic update of the Git mirror,  Up: Continuous integration
 
-9.3 CI testing on Travis-CI
-===========================
+9.3 CI testing
+==============
 
-The 'source' tree of TeX Live contains a top-level file '.travis.yml'
-which controls the automatic testing on Travis-CI. _admin_ has
-registered with Travis-CI and allowed access to the Github's 'TeX-Live'
-organization's 'texlive-source' repository.  The default settings are to
-build the last commit of each push.  No further action is necessary on
-Travis-CI.
+The 'source' tree of TeX Live contains a top-level directory '.github'
+which contains the files that control the automatic building and testing
+on Github.  There are both YAML files (under 'workflows/' to do the
+checkouts and shell scripts (under 'scripts/' to do the building.
 
-   If changes have been pushed via the cron job above, Travis-CI will
+   For the main tree, the default setting is to build the last commit of
+each push.  There are additional scripts to build Asymptote and (for
+testing) Xdvipsk; these must be invoked manually through the Github
+interface.  See the script 'Master/tlpkg/bin/tl-update-bindir' for more.
+
+   When changes are pushed via the cron job above, Github will
 automatically checkout the last pushed commit and try building it.
 
 
-File: tlbuild.info,  Node: Releases on Github,  Prev: CI testing on Travis-CI,  Up: Continuous integration
+File: tlbuild.info,  Node: Releases on Github,  Prev: CI testing,  Up: Continuous integration
 
 9.4 Releases on Github
 ======================
 
-Given a git checkout of 'texlive-source':
-
-     git pull
-     git tag build-svnNNNN
-     git push --tags
-
-and the result will appear at
-<https://github.com/TeX-Live/texlive-source/releases>.  Releases can
-also be made manually from that web page (see 'tl-update-bindir' for
-hints).
+We never make official releases of TeX Live on Github, only pre-releases
+of the binary sets, which appear at
+<https://github.com/TeX-Live/texlive-source/releases>.  We then import
+the binaries into the Subversion tree.  Again, see
+'Master/tlpkg/bin/tl-update-bindir'.
 
 
 File: tlbuild.info,  Node: install-tl,  Next: tlmgr,  Prev: Continuous integration,  Up: Top
@@ -3744,7 +3746,7 @@ MACHINE-READABLE OUTPUT: tlmgr MACHINE-READABLE OUTPUT. section.
 *--json*
 
      Instead of dumping the actual content, the database is dumped as
-     JSON.  For the format of JSON output see
+     JSON. For the format of JSON output see
      'tlpkg/doc/json-formats.txt', format definition 'TLPDB'.
 
    Exactly one of '--local' and '--remote' must be given.
@@ -5796,6 +5798,7 @@ Index
  [index ]
 * Menu:
 
+* $@ target in normal make rules:        Prerequisites.       (line  13)
 * --bindir configure option:             --prefix --bindir ....
                                                               (line   6)
 * --bindir configure option <1>:         --enable-multiplatform.
@@ -5909,7 +5912,6 @@ Index
 * -fvisibility=hidden:                   Macros for compilers.
                                                               (line  19)
 * -j make option:                        Build in parallel.   (line   6)
-* $@ target in normal make rules:        Prerequisites.       (line  13)
 * ac/withenable.ac:                      Adding a new program module.
                                                               (line  42)
 * adapting TeX Live for distros:         Distro builds.       (line  54)
@@ -5921,22 +5923,22 @@ Index
 * adding a new TeX-specific library:     Adding a new TeX-specific library module.
                                                               (line   6)
 * adding to TeX Live:                    Extending TeX Live.  (line   6)
+* alternative implementations:           C standards.         (line  24)
 * am/ top-level directory:               Top-level directories.
                                                               (line  14)
-* ANSI C:                                Declarations and definitions.
-                                                              (line   6)
+* ANSI C compilers required:             C standards.         (line  19)
 * ApplicationServices Mac framework, required by xetex: Prerequisites.
-                                                              (line  40)
+                                                              (line  42)
 * asymptote:                             Linked scripts.      (line  26)
 * asymptote <1>:                         asymptote.           (line   6)
 * Autoconf:                              Overview of build system.
                                                               (line   6)
 * autoconf macros:                       Autoconf macros.     (line   6)
-* Autoconf, new package using only:      Extending TeX Live.  (line  20)
+* Autoconf, new package using only:      Extending TeX Live.  (line  21)
 * Automake:                              Overview of build system.
                                                               (line   6)
 * autoreconf, for new program:           Adding a new program module.
-                                                              (line  76)
+                                                              (line  77)
 * biber:                                 Linked scripts.      (line  26)
 * bibtex-x:                              Configure options for texk/bibtex-x.
                                                               (line   6)
@@ -5959,31 +5961,30 @@ Index
 * building:                              Building.            (line   6)
 * building a distribution:               Build distribution.  (line   6)
 * building in parallel:                  Build in parallel.   (line   6)
-* C, ANSI, required:                     Declarations and definitions.
-                                                              (line   6)
+* C and C++standards versions:           C standards.         (line   6)
+* C++ comments in C code, avoiding:      C standards.         (line  19)
 * C++11, removing dependent sources:     Build one package.   (line  85)
-* C++11, required:                       Prerequisites.       (line  17)
-* C99, avoided:                          Declarations and definitions.
-                                                              (line   6)
+* C, ANSI, required:                     C standards.         (line  19)
+* C99, required by LuaTeX:               C standards.         (line   6)
 * cache file, for configure:             Build in parallel.   (line  15)
 * cache for configure:                   Build in parallel.   (line   6)
 * callexe.c:                             Macros for Windows.  (line  32)
 * CC:                                    Variables for configure.
                                                               (line  10)
-* CC_BUILD:                              Cross problems.      (line  13)
 * CC=C-COMPILER:                         Build one package.   (line  77)
+* CC_BUILD:                              Cross problems.      (line  13)
 * ChangeLog:                             Adding a new program module.
                                                               (line  73)
-* chktex:                                Declarations and definitions.
-                                                              (line  18)
+* chktex:                                C standards.         (line  24)
+* CI testing:                            CI testing.          (line   6)
 * clisp:                                 Variables for configure.
                                                               (line  18)
 * CLISP:                                 Variables for configure.
                                                               (line  17)
 * CLISP <1>:                             Configure options for utils/xindy.
                                                               (line  14)
-* clisp, required by xindy:              Prerequisites.       (line  44)
-* Cocoa Mac framework, required by xetex: Prerequisites.      (line  40)
+* clisp, required by xindy:              Prerequisites.       (line  46)
+* Cocoa Mac framework, required by xetex: Prerequisites.      (line  42)
 * coding conventions:                    Coding conventions.  (line   6)
 * compilers, C and C++11:                Prerequisites.       (line   6)
 * config.guess, config.sub, ...:         Top-level directories.
@@ -6032,10 +6033,7 @@ Index
 * CXX:                                   Variables for configure.
                                                               (line  11)
 * CXX=C++-COMPILER:                      Build one package.   (line  77)
-* declarations and definitions, in source code: Declarations and definitions.
-                                                              (line   6)
-* declarations before statements, avoiding: Declarations and definitions.
-                                                              (line   6)
+* declarations before statements, avoiding: C standards.      (line  19)
 * dependencies, with several output files: Build in parallel. (line   6)
 * DESTDIR:                               --prefix --bindir ....
                                                               (line   9)
@@ -6053,26 +6051,28 @@ Index
                                                               (line   6)
 * dvisvgm:                               Configure options for texk/dvisvgm.
                                                               (line   6)
-* dvisvgm, requires C++11:               Prerequisites.       (line  17)
+* dvisvgm, compiler requirements:        C standards.         (line   6)
 * engine, adding new:                    Adding a new engine. (line   6)
 * engine, building one:                  Build one engine.    (line   6)
 * environment variables, for configure:  Configure options.   (line  16)
 * exec_prefix:                           --enable-multiplatform.
                                                               (line   6)
 * extending TeX Live:                    Extending TeX Live.  (line   6)
-* extern functions:                      Declarations and definitions.
-                                                              (line  41)
+* extern declarations:                   Static vs. extern declarations.
+                                                              (line   9)
 * flags, macros for library and header:  Macros for library and header flags.
                                                               (line   6)
-* fontconfig library, required by xetex: Prerequisites.       (line  40)
+* fontconfig library, required by xetex: Prerequisites.       (line  42)
 * freetype cross compiling:              Cross problems.      (line  13)
 * freetype library:                      freetype library.    (line   6)
+* FreeType, requires gmake:              Prerequisites.       (line  13)
 * freetype-config:                       freetype library.    (line  13)
 * freetype-config <1>:                   Variables for configure.
                                                               (line  24)
-* FreeType, requires gmake:              Prerequisites.       (line  13)
 * FT2_CONFIG:                            Variables for configure.
                                                               (line  21)
+* function declarations:                 Static vs. extern declarations.
+                                                              (line   6)
 * gcc, default compilers:                Build one package.   (line  77)
 * general setup macros:                  General setup macros.
                                                               (line   6)
@@ -6082,6 +6082,8 @@ Index
                                                               (line   6)
 * git-svn:                               Transfer from Subversion to Github.
                                                               (line   6)
+* GitHub, TeX Live on:                   Continuous integration.
+                                                              (line   6)
 * global configure options:              Global configure options.
                                                               (line   6)
 * gmake, required:                       Prerequisites.       (line  13)
@@ -6090,15 +6092,15 @@ Index
 * GNU/Linux distro:                      Distro builds.       (line   6)
 * Gnulib, used for common files:         Top-level directories.
                                                               (line  30)
-* HarfBuzz, requires C++11:              Prerequisites.       (line  17)
+* HarfBuzz, compiler requirements:       C standards.         (line   6)
 * ICU cross compiling:                   Cross problems.      (line  20)
 * ICU libraries:                         Variables for configure.
                                                               (line  24)
-* ICU_CONFIG:                            Variables for configure.
-                                                              (line  22)
+* ICU, compiler requirements:            C standards.         (line   6)
 * icu-config:                            Variables for configure.
                                                               (line  24)
-* ICU, requires C++11:                   Prerequisites.       (line  17)
+* ICU_CONFIG:                            Variables for configure.
+                                                              (line  22)
 * infrastructure, tools needed for:      Build system tools.  (line   6)
 * inst/ top-level directory:             Top-level directories.
                                                               (line  39)
@@ -6113,6 +6115,14 @@ Index
                                                               (line   6)
 * kpathsea library:                      kpathsea library.    (line   6)
 * kpathsea.ac:                           kpathsea library.    (line  18)
+* kpse-libpng-flags.m4:                  png library.         (line  45)
+* kpse-pkgs.m4:                          Overview of build system.
+                                                              (line  30)
+* kpse-zlib-flags.m4:                    zlib library.        (line   6)
+* kpsewhich:                             Variables for configure.
+                                                              (line  30)
+* KPSEWHICH:                             Variables for configure.
+                                                              (line  29)
 * KPSE_ADD_FLAGS:                        Macros for library and header flags.
                                                               (line  20)
 * KPSE_ALL_SYSTEM_FLAGS:                 Adding a new generic library module.
@@ -6145,17 +6155,17 @@ Index
                                                               (line  14)
 * KPSE_LARGEFILE:                        Macros for libraries.
                                                               (line   8)
+* KPSE_LIBPNG_FLAGS:                     Macros for library and header flags.
+                                                              (line  10)
+* KPSE_LIBPNG_FLAGS <1>:                 png library.         (line  45)
+* kpse_libs_pkgs:                        Adding a new generic library module.
+                                                              (line   6)
 * KPSE_LIB_FLAGS:                        Macros for library and header flags.
                                                               (line   6)
 * KPSE_LIB_FLAGS <1>:                    Adding a new generic library module.
                                                               (line  26)
 * KPSE_LIB_SYSTEM_FLAGS:                 Adding a new generic library module.
                                                               (line  34)
-* KPSE_LIBPNG_FLAGS:                     Macros for library and header flags.
-                                                              (line  10)
-* KPSE_LIBPNG_FLAGS <1>:                 png library.         (line  45)
-* kpse_libs_pkgs:                        Adding a new generic library module.
-                                                              (line   6)
 * KPSE_PROG_LEX:                         Macros for programs. (line  21)
 * KPSE_RESTORE_FLAGS:                    Macros for library and header flags.
                                                               (line  24)
@@ -6176,14 +6186,6 @@ Index
                                                               (line  11)
 * KPSE_WITH_TEXLIB:                      Adding a new TeX-specific library module.
                                                               (line  14)
-* kpse-libpng-flags.m4:                  png library.         (line  45)
-* kpse-pkgs.m4:                          Overview of build system.
-                                                              (line  30)
-* kpse-zlib-flags.m4:                    zlib library.        (line   6)
-* kpsewhich:                             Variables for configure.
-                                                              (line  30)
-* KPSEWHICH:                             Variables for configure.
-                                                              (line  29)
 * large file support:                    --disable-largefile. (line   6)
 * LATEX:                                 Variables for configure.
                                                               (line  40)
@@ -6205,7 +6207,7 @@ Index
 * library modules:                       Library modules.     (line   6)
 * library-specific configure options:    Library-specific configure options.
                                                               (line   6)
-* libsigsegv, required by xindy:         Prerequisites.       (line  44)
+* libsigsegv, required by xindy:         Prerequisites.       (line  46)
 * libstc++, statically linking:          Macros for compilers.
                                                               (line  30)
 * Libtool:                               Overview of build system.
@@ -6251,7 +6253,7 @@ Index
 * motif:                                 Configure options for texk/xdvik.
                                                               (line   9)
 * native cross compilation:              Cross compilation.   (line  10)
-* new package using Autoconf only:       Extending TeX Live.  (line  20)
+* new package using Autoconf only:       Extending TeX Live.  (line  21)
 * NEWPROG-SRC, original source subdirectory: Adding a new program module.
                                                               (line  33)
 * OBJCXX=OBJC-COMPILER:                  Build one package.   (line  77)
@@ -6269,12 +6271,13 @@ Index
                                                               (line  41)
 * PERL:                                  Variables for configure.
                                                               (line  39)
-* perl, required by web2c, etc.:         Prerequisites.       (line  29)
+* perl, required by web2c, etc.:         Prerequisites.       (line  30)
 * PKG_CONFIG:                            Variables for configure.
                                                               (line  23)
 * plain.tex, not in source tree:         Installing.          (line   8)
 * png library:                           png library.         (line   6)
 * PostScript files, size of:             --disable-largefile. (line  11)
+* pre-releases on Github:                Releases on Github.  (line   6)
 * Preining, Norbert:                     Distro builds.       (line  54)
 * preloaded binaries:                    Configure options for texk/web2c.
                                                               (line  45)
@@ -6285,15 +6288,16 @@ Index
 * program-specific configure options:    Program-specific configure options.
                                                               (line   6)
 * proxy build system:                    png library.         (line  35)
-* Python, required by ICU:               Prerequisites.       (line  23)
+* Python, required by ICU:               Prerequisites.       (line  24)
 * reautoconf:                            Build system tools.  (line  28)
 * reautoconf, for new program:           Adding a new program module.
-                                                              (line  89)
+                                                              (line  90)
+* releases on Github, not made:          Releases on Github.  (line   6)
 * removing build directories:            Build one package.   (line 106)
 * requirements for building:             Prerequisites.       (line   6)
 * runscript.exe:                         Macros for Windows.  (line  25)
-* scripts-targets.lst:                   Linked scripts.      (line  35)
 * scripts, linked and not maintained:    Linked scripts.      (line   6)
+* scripts-targets.lst:                   Linked scripts.      (line  35)
 * scrolling, smooth:                     Configure options for texk/xdvik.
                                                               (line  13)
 * SED:                                   Variables for configure.
@@ -6303,19 +6307,17 @@ Index
 * shared libraries, using vs. avoiding:  Distro builds.       (line  11)
 * size of PDF and PS files:              --disable-largefile. (line  11)
 * size of source tree:                   Build one package.   (line  63)
-* source code declarations:              Declarations and definitions.
-                                                              (line   6)
 * source directory building, not supported: Building.         (line  17)
 * source tree:                           Layout and infrastructure.
                                                               (line   6)
 * squeeze:                               Cross problems.      (line  13)
 * squeeze/configure.ac:                  xdvik package.       (line  14)
-* static functions:                      Declarations and definitions.
-                                                              (line  35)
+* standards, C and C++:                  C standards.         (line   6)
+* static declarations:                   Static vs. extern declarations.
+                                                              (line   6)
 * static linking for C++:                Macros for compilers.
                                                               (line  30)
-* stpcpy:                                Declarations and definitions.
-                                                              (line  18)
+* stpcpy:                                C standards.         (line  24)
 * Subversion repository:                 Build system tools.  (line  38)
 * support files, separate from build:    Installing.          (line   8)
 * symbolic links, used for scripts:      Linked scripts.      (line   6)
@@ -6336,34 +6338,32 @@ Index
 * TEXMFROOT for running standalone:      Build one package.   (line  44)
 * tie:                                   Cross problems.      (line  26)
 * timestamps, in repository:             Build system tools.  (line  38)
-* TL_MAKE_FLAGS:                         Build in parallel.   (line  11)
+* TLpatches/ChangeLog:                   Adding a new program module.
+                                                              (line  74)
 * TLpatches/patch-...:                   Adding a new program module.
                                                               (line  68)
 * TLpatches/TL-Changes:                  Adding a new program module.
                                                               (line  64)
+* TL_MAKE_FLAGS:                         Build in parallel.   (line  11)
 * tools, for building:                   Build system tools.  (line   6)
 * top-level directories:                 Top-level directories.
                                                               (line   6)
 * touching files to avoid rerunning:     Build system tools.  (line  43)
-* Travis-CI:                             Continuous integration.
-                                                              (line   6)
-* travis.yml:                            CI testing on Travis-CI.
-                                                              (line   6)
 * type cast from const, avoiding:        Const.               (line  38)
 * use-commit-times, Subversion:          Build system tools.  (line  38)
-* variable declarations, in source code: Declarations and definitions.
-                                                              (line  52)
+* variable declarations:                 Static vs. extern declarations.
+                                                              (line  17)
 * variables for configure:               Variables for configure.
                                                               (line   6)
+* warning, discards qualifiers:          Const.               (line  30)
 * WARNING_C[XX]FLAGS:                    Macros for compilers.
                                                               (line   9)
-* warning, discards qualifiers:          Const.               (line  30)
 * web2c program:                         Cross problems.      (line  13)
 * web2c.ac:                              Configure options for texk/web2c.
                                                               (line  37)
 * wget:                                  Linked scripts.      (line  26)
-* WIN32_WRAP, Automake conditional:      Macros for Windows.  (line  25)
 * WIN32, Automake conditional:           Macros for Windows.  (line  16)
+* WIN32_WRAP, Automake conditional:      Macros for Windows.  (line  25)
 * Windows, invoking scripts on:          Linked scripts.      (line   6)
 * Windows, macros for:                   Macros for Windows.  (line   6)
 * withenable.ac, for new modules:        Adding a new program module.
@@ -6375,7 +6375,7 @@ Index
 * wrapper for scripts, on Windows:       Linked scripts.      (line  18)
 * X toolkit:                             Configure options for texk/web2c.
                                                               (line  22)
-* X11 development, required by X clients: Prerequisites.      (line  36)
+* X11 development, required by X clients: Prerequisites.      (line  38)
 * X11 headers, and const:                Const.               (line  21)
 * xasy:                                  asymptote.           (line   6)
 * xaw:                                   Configure options for texk/xdvik.
@@ -6397,434 +6397,436 @@ Index
 * xz:                                    Linked scripts.      (line  26)
 * zlib library:                          zlib library.        (line   6)
 
+
 
 Tag Table:
-Node: Top1208
-Node: Introduction2118
-Node: Overview of build system3951
-Node: Prerequisites6002
-Ref: Prerequisites-Footnote-19008
-Node: Building9311
-Node: Build iteration10659
-Node: Build in parallel11703
-Node: Build distribution12454
-Node: Build one package13282
-Node: Build one engine17995
-Node: Cross compilation20600
-Node: Cross configuring21879
-Node: Cross problems23556
-Node: Installing25218
-Node: Installation directories26707
-Node: Linked scripts28525
-Node: Distro builds31409
-Node: Layout and infrastructure33785
-Node: Build system tools34616
-Node: Top-level directories36833
-Node: Autoconf macros39069
-Node: General setup macros39831
-Node: Macros for programs40706
-Node: Macros for compilers41507
-Node: Macros for libraries42971
-Node: Macros for library and header flags43397
-Node: Macros for Windows45308
-Node: Library modules46908
-Node: png library47397
-Node: zlib library49745
-Node: freetype library50260
-Node: kpathsea library50956
-Node: Program modules52338
-Node: t1utils package52766
-Node: xindy package53311
-Node: xdvik package54434
-Node: asymptote55493
-Node: Extending TeX Live55997
-Node: Adding a new program module57322
-Node: Adding a new engine62111
-Node: Adding a new generic library module63896
-Node: Adding a new TeX-specific library module66117
-Node: Configure options66815
-Node: Global configure options68196
-Node: --disable-native-texlive-build68738
-Node: --prefix --bindir ...69700
-Node: --disable-largefile70240
-Node: --disable-missing70782
-Node: --enable-compiler-warnings=LEVEL71183
-Node: --enable-cxx-runtime-hack71839
-Node: --enable-maintainer-mode72259
-Node: --enable-multiplatform72788
-Node: --enable-shared73361
-Node: --enable-silent-rules73732
-Node: --without-ln-s74184
-Node: --without-x74531
-Node: Program-specific configure options74719
-Node: --enable-PROG --disable-PROG75362
-Node: --disable-all-pkgs75635
-Node: Configure options for texk/web2c76418
-Node: Configure options for texk/bibtex-x78982
-Node: Configure options for texk/dvipdfm-x79525
-Node: Configure options for texk/dvisvgm80301
-Node: Configure options for texk/texlive81182
-Node: Configure options for texk/xdvik81603
-Node: Configure options for utils/xindy82224
-Node: Library-specific configure options83114
-Node: Configure options for kpathsea84075
-Node: Variables for configure84779
-Node: Coding conventions86205
-Node: Declarations and definitions86920
-Node: Const89094
-Node: Continuous integration90958
-Node: Transfer from Subversion to Github91622
-Node: Automatic update of the Git mirror93784
-Node: CI testing on Travis-CI94366
-Node: Releases on Github95075
-Node: install-tl95515
-Node: install-tl NAME95959
-Node: install-tl SYNOPSIS96139
-Node: install-tl DESCRIPTION96377
-Node: install-tl REFERENCES97574
-Node: install-tl EXAMPLES98183
-Ref: install-tl install-tl --paper=letter98634
-Ref: install-tl install-tl --scheme _scheme_98770
-Ref: install-tl install-tl --no-interaction98925
-Ref: install-tl install-tl --profile _texlive.profile_99077
-Node: install-tl OPTIONS99345
-Ref: install-tl *-gui* [[=]_module_]99842
-Ref: install-tl *-no-gui*99853
-Ref: install-tl text100061
-Ref: install-tl tcl (or "perltk" or "wizard" or "expert" or nothing)100246
-Ref: install-tl *-lang* _llcode_100878
-Ref: install-tl *-repository* _url|path_101502
-Ref: install-tl *-select-repository*102396
-Ref: install-tl *-all-options*102814
-Ref: install-tl *-custom-bin* _path_103069
-Ref: install-tl *-debug-fakenet*103901
-Ref: install-tl *-debug-setup-vars*104115
-Ref: install-tl *-debug-translation*104263
-Ref: install-tl *-force-platform* _platform_104539
-Ref: install-tl *-help*, *--help*, *-?*104797
-Ref: install-tl *-in-place*105210
-Ref: install-tl *-init-from-profile* _profile_file_105755
-Ref: install-tl *-logfile* _file_106024
-Ref: install-tl *-no-cls*106375
-Ref: install-tl *-no-continue*106502
-Ref: install-tl *-no-doc-install*107073
-Ref: install-tl *-no-src-install*107092
-Ref: install-tl *-no-installation*107883
-Ref: install-tl *-no-interaction*108034
-Ref: install-tl *-no-persistent-downloads*108291
-Ref: install-tl *-persistent-downloads*108316
-Ref: install-tl *-no-verify-downloads*108923
-Ref: install-tl *-non-admin*109286
-Ref: install-tl *-paper* a4*|*letter109392
-Ref: install-tl *-portable*109588
-Ref: install-tl *-print-platform*109725
-Ref: install-tl *-profile* _profile_file_109923
-Ref: install-tl *-q*110144
-Ref: install-tl *-scheme* _scheme_110206
-Ref: install-tl *-texdir* _dir_110607
-Ref: install-tl *-texuserdir* _dir_111212
-Ref: install-tl *-texmflocal* _dir_111501
-Ref: install-tl *-texmfhome* _dir_112126
-Ref: install-tl *-texmfsysconfig* _dir_112435
-Ref: install-tl *-texmfsysvar* _dir_112457
-Ref: install-tl *-texmfconfig* _dir_112552
-Ref: install-tl *-texmfvar* _dir_112571
-Ref: install-tl *-v*112779
-Ref: install-tl *-version*, *--version*112935
-Node: install-tl PROFILES113069
-Ref: install-tl instopt_adjustpath (default 0 on Unix, 1 on Windows)116085
-Ref: install-tl instopt_adjustrepo (default 1)116161
-Ref: install-tl instopt_letter (default 0)116298
-Ref: install-tl instopt_portable (default 0)116389
-Ref: install-tl instopt_write18_restricted (default 1)116928
-Node: install-tl ENVIRONMENT VARIABLES118267
-Ref: install-tl NOPERLDOC118630
-Ref: install-tl TEXLIVE_DOWNLOADER118715
-Ref: install-tl TL_DOWNLOAD_PROGRAM118738
-Ref: install-tl TL_DOWNLOAD_ARGS118758
-Ref: install-tl TEXLIVE_PREFER_OWN118780
-Ref: install-tl TEXLIVE_INSTALL_ENV_NOCHECK119005
-Ref: install-tl TEXLIVE_INSTALL_NO_CONTEXT_CACHE119207
-Ref: install-tl TEXLIVE_INSTALL_NO_DISKCHECK119319
-Ref: install-tl TEXLIVE_INSTALL_NO_RESUME119735
-Ref: install-tl TEXLIVE_INSTALL_NO_WELCOME119887
-Ref: install-tl TEXLIVE_INSTALL_PAPER120008
-Ref: install-tl TEXLIVE_INSTALL_PREFIX120154
-Ref: install-tl TEXLIVE_INSTALL_TEXMFCONFIG120185
-Ref: install-tl TEXLIVE_INSTALL_TEXMFVAR120213
-Ref: install-tl TEXLIVE_INSTALL_TEXMFHOME120242
-Ref: install-tl TEXLIVE_INSTALL_TEXMFLOCAL120272
-Ref: install-tl TEXLIVE_INSTALL_TEXMFSYSCONFIG120306
-Ref: install-tl TEXLIVE_INSTALL_TEXMFSYSVAR120337
-Node: install-tl DIRECTORY TREES120775
-Node: install-tl BUGS123359
-Node: install-tl AUTHORS AND COPYRIGHT124239
-Node: tlmgr124637
-Node: tlmgr NAME125122
-Node: tlmgr SYNOPSIS125266
-Node: tlmgr DESCRIPTION125468
-Node: tlmgr EXAMPLES126579
-Ref: tlmgr tlmgr option repository ctan126842
-Ref: tlmgr tlmgr option repository https://mirror.ctan.org/systems/texlive/tlnet126915
-Ref: tlmgr tlmgr update --list127520
-Ref: tlmgr tlmgr update --all127613
-Ref: tlmgr tlmgr info _what_127770
-Ref: tlmgr tlmgr bug _what_127948
-Node: tlmgr OPTIONS128143
-Ref: tlmgr *--repository* _url|path_128676
-Ref: tlmgr /some/local/dir129862
-Ref: tlmgr file:/some/local/dir129891
-Ref: tlmgr ctan129964
-Ref: tlmgr https://mirror.ctan.org/systems/texlive/tlnet130018
-Ref: tlmgr http://server/path/to/tlnet130359
-Ref: tlmgr https://server/path/to/tlnet130740
-Ref: tlmgr ftp://server/path/to/tlnet131208
-Ref: tlmgr user@machine:/path/to/tlnet131340
-Ref: tlmgr scp://user@machine/path/to/tlnet131381
-Ref: tlmgr ssh://user@machine/path/to/tlnet131422
-Ref: tlmgr *--gui* [_action_]131816
-Ref: tlmgr *--gui-lang* _llcode_132630
-Ref: tlmgr *--command-logfile* _file_133372
-Ref: tlmgr *--debug-translation*133639
-Ref: tlmgr *--machine-readable*133843
-Ref: tlmgr *--no-execute-actions*134112
-Ref: tlmgr *--package-logfile* _file_134459
-Ref: tlmgr *--pause*134714
-Ref: tlmgr *--persistent-downloads*134870
-Ref: tlmgr *--no-persistent-downloads*134899
-Ref: tlmgr *--pin-file*135394
-Ref: tlmgr *--usermode*135613
-Ref: tlmgr *--usertree* _dir_135734
-Ref: tlmgr *--verify-repo=[none|main|all]*135861
-Node: tlmgr ACTIONS136760
-Node: tlmgr help137653
-Node: tlmgr version138130
-Node: tlmgr backup138393
-Ref: tlmgr *backup [_option_...] --all*138570
-Ref: tlmgr *backup [_option_...] _pkg_...*138603
-Ref: tlmgr *--backupdir* _directory_139670
-Ref: tlmgr *--all*139888
-Ref: tlmgr *--clean*[=_N_]140141
-Ref: tlmgr *--dry-run*140469
-Node: tlmgr bug [_search-string_]140599
-Node: tlmgr candidates _pkg_141186
-Node: tlmgr check [_option_...] [depends|executes|files|runfiles|texmfdbs|all]141556
-Ref: tlmgr *depends*142070
-Ref: tlmgr *executes*142412
-Ref: tlmgr *files*142527
-Ref: tlmgr *runfiles*142663
-Ref: tlmgr *texmfdbs*142800
-Ref: tlmgr - all items in TEXMFDBS have the !! prefix.143030
-Ref: tlmgr - all items in TEXMFBDS have an ls-R file (if they exist at all).143106
-Ref: tlmgr - all items in TEXMF with !! are listed in TEXMFDBS.143171
-Ref: tlmgr - all items in TEXMF with an ls-R file are listed in TEXMFDBS.143246
-Ref: tlmgr *--use-svn*143272
-Node: tlmgr conf143413
-Ref: tlmgr *conf [texmf|tlmgr|updmap [--conffile _file_] [--delete] [_key_ [_value_]]]*143703
-Ref: tlmgr *conf auxtrees [--conffile _file_] [show|add|remove] [_value_]*143768
-Node: tlmgr dump-tlpdb [_option_...] [--json]146184
-Ref: tlmgr *--local*146620
-Ref: tlmgr *--remote*146660
-Ref: tlmgr *--json*146699
-Node: tlmgr generate147271
-Ref: tlmgr *generate [_option_...] language*147467
-Ref: tlmgr *generate [_option_...] language.dat*147506
-Ref: tlmgr *generate [_option_...] language.def*147545
-Ref: tlmgr *generate [_option_...] language.dat.lua*147588
-Ref: tlmgr *--dest* _output_file_149918
-Ref: tlmgr *--localcfg* _local_conf_file_150495
-Ref: tlmgr *--rebuild-sys*150619
-Node: tlmgr gui151434
-Node: tlmgr info151614
-Ref: tlmgr *info [_option_...] _pkg_...*151776
-Ref: tlmgr *info [_option_...] collections*151810
-Ref: tlmgr *info [_option_...] schemes*151840
-Ref: tlmgr *--list*153371
-Ref: tlmgr *--only-files*153682
-Ref: tlmgr *--only-installed*153923
-Ref: tlmgr *--only-remote*154112
-Ref: tlmgr *--data item1,item2,...*154417
-Ref: tlmgr *--json* 1155790
-Node: tlmgr init-usertree156168
-Node: tlmgr install [_option_...] _pkg_...156549
-Ref: tlmgr *--dry-run* 1157058
-Ref: tlmgr *--file*157176
-Ref: tlmgr *--force*157399
-Ref: tlmgr *--no-depends*157620
-Ref: tlmgr *--no-depends-at-all*157780
-Ref: tlmgr *--reinstall*158181
-Ref: tlmgr *--with-doc*158560
-Ref: tlmgr *--with-src*158574
-Node: tlmgr key159302
-Ref: tlmgr *key list*159460
-Ref: tlmgr *key add _file_*159478
-Ref: tlmgr *key remove _keyid_*159500
-Node: tlmgr list160094
-Node: tlmgr option160256
-Ref: tlmgr *option [--json] [show]*160412
-Ref: tlmgr *option [--json] showall|help*160444
-Ref: tlmgr *option _key_ [_value_]*160470
-Node: tlmgr paper165047
-Ref: tlmgr *paper [a4|letter]*165196
-Ref: tlmgr *<[xdvi|pdftex|dvips|dvipdfmx|context|psutils] paper [_papersize_|--list]*>165273
-Ref: tlmgr *paper --json*165289
-Node: tlmgr path166711
-Ref: tlmgr *path [--windowsmode=user|admin] add*166877
-Ref: tlmgr *path [--windowsmode=user|admin] remove*166919
-Node: tlmgr pinning168434
-Ref: tlmgr pinning show168675
-Ref: tlmgr pinning add _repo_ _pkgglob_...168748
-Ref: tlmgr pinning remove _repo_ _pkgglob_...168867
-Ref: tlmgr pinning remove _repo_ --all169020
-Node: tlmgr platform169074
-Ref: tlmgr *platform list|add|remove _platform_...*169260
-Ref: tlmgr *platform set _platform_*169287
-Ref: tlmgr *platform set auto*169308
-Ref: tlmgr *--dry-run* 2170186
-Node: tlmgr postaction170305
-Ref: tlmgr *postaction [_option_...] install [shortcut|fileassoc|script] [_pkg_...]*170535
-Ref: tlmgr *postaction [_option_...] remove [shortcut|fileassoc|script] [_pkg_...]*170609
-Ref: tlmgr *--windowsmode=[user|admin]*170929
-Ref: tlmgr *--fileassocmode=[1|2]*171354
-Ref: tlmgr *--all* 1171640
-Node: tlmgr print-platform171695
-Node: tlmgr print-platform-info172026
-Node: tlmgr remove [_option_...] _pkg_...172326
-Ref: tlmgr *--all* 2172811
-Ref: tlmgr *--backup*172922
-Ref: tlmgr *--backupdir* _directory_ 1172949
-Ref: tlmgr *--no-depends* 1173354
-Ref: tlmgr *--no-depends-at-all* 1173417
-Ref: tlmgr *--force* 1173524
-Ref: tlmgr *--dry-run* 3173998
-Node: tlmgr repository174375
-Ref: tlmgr *repository list*174563
-Ref: tlmgr *repository list _path|url|tag_*174597
-Ref: tlmgr *repository add _path_ [_tag_]*174630
-Ref: tlmgr *repository remove _path|tag_*174662
-Ref: tlmgr *repository set _path_[#_tag_] [_path_[#_tag_] ...]*174716
-Ref: tlmgr *repository status*174737
-Ref: tlmgr The tag (which can be the same as the url);176008
-Node: tlmgr restore176486
-Ref: tlmgr *restore [_option_...] _pkg_ [_rev_]*176665
-Ref: tlmgr *restore [_option_...] --all*176696
-Ref: tlmgr *--all* 3177397
-Ref: tlmgr *--backupdir* _directory_ 2177612
-Ref: tlmgr *--dry-run* 4177794
-Ref: tlmgr *--force* 2177927
-Ref: tlmgr *--json* 2177974
-Node: tlmgr search178300
-Ref: tlmgr *search [_option_...] _what_*178464
-Ref: tlmgr *search [_option_...] --file _what_*178502
-Ref: tlmgr *search [_option_...] --all _what_*178539
-Ref: tlmgr *--file* 1178760
-Ref: tlmgr *--all* 4178823
-Ref: tlmgr *--global*178913
-Ref: tlmgr *--word*179041
-Ref: tlmgr *--json* 3179370
-Node: tlmgr shell179577
-Ref: tlmgr protocol180312
-Ref: tlmgr help 1180376
-Ref: tlmgr version 1180429
-Ref: tlmgr quit, end, bye, byebye, EOF180497
-Ref: tlmgr restart180518
-Ref: tlmgr load [local|remote]180641
-Ref: tlmgr save180711
-Ref: tlmgr get [_var_] =item set [_var_ [_val_]]180834
-Node: tlmgr show181435
-Node: tlmgr uninstall181602
-Node: tlmgr update [_option_...] [_pkg_...]181834
-Ref: tlmgr *--all* 5182206
-Ref: tlmgr *--self*184386
-Ref: tlmgr *--dry-run* 5185151
-Ref: tlmgr *--list* [_pkg_]185329
-Ref: tlmgr *--exclude* _pkg_186019
-Ref: tlmgr *--no-auto-remove* [_pkg_...]186820
-Ref: tlmgr *--no-auto-install* [_pkg_...]187305
-Ref: tlmgr *--reinstall-forcibly-removed*188068
-Ref: tlmgr *--backup* 1188604
-Ref: tlmgr *--backupdir* _directory_ 3188631
-Ref: tlmgr *--no-depends* 2189798
-Ref: tlmgr *--no-depends-at-all* 2190002
-Ref: tlmgr *--force* 3190109
-Node: tlmgr CONFIGURATION FILE FOR TLMGR191100
-Ref: tlmgr auto-remove = 0 or 1 (default 1), same as command-line option.192102
-Ref: tlmgr gui-expertmode = 0 or 1 (default 1). This switches between the full GUI and a simplified GUI with only the most common settings.192234
-Ref: tlmgr gui-lang = _llcode_, with a language code value as with the command-line option.192318
-Ref: tlmgr no-checksums = 0 or 1 (default 0, see below).192367
-Ref: tlmgr persistent-downloads = 0 or 1 (default 1), same as command-line option.192442
-Ref: tlmgr require-verification = 0 or 1 (default 0), same as command-line option.192517
-Ref: tlmgr tkfontscale = _floating-point number_ (default 1.0); scaling factor for fonts in the Tk-based frontends.192625
-Ref: tlmgr update-exclude = _comma-separated list of packages_ (no spaces allowed). Same as the command line option --exclude for the update action.192770
-Ref: tlmgr verify-downloads = 0 or 1 (default 1), same as command-line option.192841
-Ref: tlmgr allowed-actions = _action1_[,_action2_,...] The value is a comma-separated list (no spaces) of tlmgr actions which are allowed to be executed when tlmgr is invoked in system mode (that is, without --usermode). This allows distributors to include tlmgr in their packaging, but allow only a restricted set of actions that do not interfere with their distro package manager. For native TeX Live installations, it doesn't make sense to set this.193358
-Node: tlmgr CRYPTOGRAPHIC VERIFICATION194190
-Node: tlmgr Configuration of GnuPG invocation196363
-Node: tlmgr USER MODE197001
-Node: tlmgr User mode install199872
-Node: tlmgr User mode backup, restore, remove, update201018
-Node: tlmgr User mode generate, option, paper201464
-Node: tlmgr User mode logs201831
-Node: tlmgr MULTIPLE REPOSITORIES202129
-Node: tlmgr Pinning203858
-Node: tlmgr GUI FOR TLMGR205781
-Node: tlmgr Main display207430
-Node: tlmgr Display configuration area207682
-Ref: tlmgr Status208043
-Ref: tlmgr Category208207
-Ref: tlmgr Match208393
-Ref: tlmgr Selection208574
-Ref: tlmgr Display configuration buttons208778
-Node: tlmgr Package list area208961
-Ref: tlmgr a checkbox209545
-Ref: tlmgr package name209681
-Ref: tlmgr local revision (and version)209780
-Ref: tlmgr remote revision (and version)210155
-Ref: tlmgr short description210452
-Node: tlmgr Main display action buttons210497
-Ref: tlmgr Update all installed210763
-Ref: tlmgr Update211135
-Ref: tlmgr Install211185
-Ref: tlmgr Remove211371
-Ref: tlmgr Backup211549
-Node: tlmgr Menu bar211706
-Ref: tlmgr tlmgr menu211929
-Ref: tlmgr Options menu212237
-Ref: tlmgr Actions menu213320
-Ref: tlmgr Help menu213748
-Node: tlmgr GUI options213882
-Ref: tlmgr -background _color_214128
-Ref: tlmgr -font " _fontname_ _fontsize_ "214193
-Ref: tlmgr -foreground _color_214351
-Ref: tlmgr -geometry _geomspec_214403
-Ref: tlmgr -xrm _xresource_214595
-Node: tlmgr MACHINE-READABLE OUTPUT214864
-Node: tlmgr Machine-readable update and install output215678
-Ref: tlmgr location-url _location_216954
-Ref: tlmgr total-bytes _count_217170
-Ref: tlmgr _pkgname_217580
-Ref: tlmgr _status_217790
-Ref: tlmgr d217868
-Ref: tlmgr f217928
-Ref: tlmgr u218107
-Ref: tlmgr r218153
-Ref: tlmgr a218276
-Ref: tlmgr i218454
-Ref: tlmgr I218573
-Ref: tlmgr _localrev_218675
-Ref: tlmgr _serverrev_218782
-Ref: tlmgr _size_218894
-Ref: tlmgr _runtime_219063
-Ref: tlmgr _esttot_219133
-Node: tlmgr Machine-readable option output219166
-Node: tlmgr ENVIRONMENT VARIABLES219678
-Ref: tlmgr TEXLIVE_COMPRESSOR220189
-Ref: tlmgr TEXLIVE_DOWNLOADER221037
-Ref: tlmgr TL_DOWNLOAD_PROGRAM221060
-Ref: tlmgr TL_DOWNLOAD_ARGS221080
-Ref: tlmgr TEXLIVE_PREFER_OWN222106
-Node: tlmgr AUTHORS AND COPYRIGHT222930
-Node: Index223328
+Node: Top1210
+Node: Introduction2120
+Node: Overview of build system3949
+Node: Prerequisites6000
+Ref: Prerequisites-Footnote-19194
+Node: Building9497
+Node: Build iteration10845
+Node: Build in parallel11889
+Node: Build distribution12640
+Node: Build one package13468
+Node: Build one engine18188
+Node: Cross compilation20793
+Node: Cross configuring22072
+Node: Cross problems23749
+Node: Installing25411
+Node: Installation directories26900
+Node: Linked scripts28718
+Node: Distro builds31602
+Node: Layout and infrastructure33978
+Node: Build system tools34809
+Node: Top-level directories37024
+Node: Autoconf macros39260
+Node: General setup macros40022
+Node: Macros for programs40897
+Node: Macros for compilers41698
+Node: Macros for libraries43162
+Node: Macros for library and header flags43588
+Node: Macros for Windows45499
+Node: Library modules47099
+Node: png library47588
+Node: zlib library49936
+Node: freetype library50451
+Node: kpathsea library51147
+Node: Program modules52526
+Node: t1utils package52954
+Node: xindy package53499
+Node: xdvik package54622
+Node: asymptote55681
+Node: Extending TeX Live56185
+Node: Adding a new program module57598
+Node: Adding a new engine62403
+Node: Adding a new generic library module64188
+Node: Adding a new TeX-specific library module66409
+Node: Configure options67107
+Node: Global configure options68488
+Node: --disable-native-texlive-build69030
+Node: --prefix --bindir ...69992
+Node: --disable-largefile70532
+Node: --disable-missing71074
+Node: --enable-compiler-warnings=LEVEL71475
+Node: --enable-cxx-runtime-hack72131
+Node: --enable-maintainer-mode72551
+Node: --enable-multiplatform73080
+Node: --enable-shared73653
+Node: --enable-silent-rules74024
+Node: --without-ln-s74476
+Node: --without-x74823
+Node: Program-specific configure options75011
+Node: --enable-PROG --disable-PROG75654
+Node: --disable-all-pkgs75927
+Node: Configure options for texk/web2c76710
+Node: Configure options for texk/bibtex-x79274
+Node: Configure options for texk/dvipdfm-x79817
+Node: Configure options for texk/dvisvgm80593
+Node: Configure options for texk/texlive81474
+Node: Configure options for texk/xdvik81895
+Node: Configure options for utils/xindy82516
+Node: Library-specific configure options83406
+Node: Configure options for kpathsea84367
+Node: Variables for configure85071
+Node: Coding conventions86497
+Node: C standards86956
+Node: Static vs. extern declarations88665
+Node: Const89638
+Node: Continuous integration91504
+Node: Transfer from Subversion to Github92088
+Node: Automatic update of the Git mirror94250
+Node: CI testing94822
+Node: Releases on Github95687
+Node: install-tl96100
+Node: install-tl NAME96544
+Node: install-tl SYNOPSIS96724
+Node: install-tl DESCRIPTION96962
+Node: install-tl REFERENCES98159
+Node: install-tl EXAMPLES98768
+Ref: install-tl install-tl --paper=letter99219
+Ref: install-tl install-tl --scheme _scheme_99355
+Ref: install-tl install-tl --no-interaction99510
+Ref: install-tl install-tl --profile _texlive.profile_99662
+Node: install-tl OPTIONS99930
+Ref: install-tl *-gui* [[=]_module_]100427
+Ref: install-tl *-no-gui*100438
+Ref: install-tl text100646
+Ref: install-tl tcl (or "perltk" or "wizard" or "expert" or nothing)100831
+Ref: install-tl *-lang* _llcode_101463
+Ref: install-tl *-repository* _url|path_102087
+Ref: install-tl *-select-repository*102981
+Ref: install-tl *-all-options*103399
+Ref: install-tl *-custom-bin* _path_103654
+Ref: install-tl *-debug-fakenet*104486
+Ref: install-tl *-debug-setup-vars*104700
+Ref: install-tl *-debug-translation*104848
+Ref: install-tl *-force-platform* _platform_105124
+Ref: install-tl *-help*, *--help*, *-?*105382
+Ref: install-tl *-in-place*105795
+Ref: install-tl *-init-from-profile* _profile_file_106340
+Ref: install-tl *-logfile* _file_106609
+Ref: install-tl *-no-cls*106960
+Ref: install-tl *-no-continue*107087
+Ref: install-tl *-no-doc-install*107658
+Ref: install-tl *-no-src-install*107677
+Ref: install-tl *-no-installation*108468
+Ref: install-tl *-no-interaction*108619
+Ref: install-tl *-no-persistent-downloads*108876
+Ref: install-tl *-persistent-downloads*108901
+Ref: install-tl *-no-verify-downloads*109508
+Ref: install-tl *-non-admin*109871
+Ref: install-tl *-paper* a4*|*letter109977
+Ref: install-tl *-portable*110173
+Ref: install-tl *-print-platform*110310
+Ref: install-tl *-profile* _profile_file_110508
+Ref: install-tl *-q*110729
+Ref: install-tl *-scheme* _scheme_110791
+Ref: install-tl *-texdir* _dir_111192
+Ref: install-tl *-texuserdir* _dir_111797
+Ref: install-tl *-texmflocal* _dir_112086
+Ref: install-tl *-texmfhome* _dir_112711
+Ref: install-tl *-texmfsysconfig* _dir_113020
+Ref: install-tl *-texmfsysvar* _dir_113042
+Ref: install-tl *-texmfconfig* _dir_113137
+Ref: install-tl *-texmfvar* _dir_113156
+Ref: install-tl *-v*113364
+Ref: install-tl *-version*, *--version*113520
+Node: install-tl PROFILES113654
+Ref: install-tl instopt_adjustpath (default 0 on Unix, 1 on Windows)116670
+Ref: install-tl instopt_adjustrepo (default 1)116746
+Ref: install-tl instopt_letter (default 0)116883
+Ref: install-tl instopt_portable (default 0)116974
+Ref: install-tl instopt_write18_restricted (default 1)117513
+Node: install-tl ENVIRONMENT VARIABLES118852
+Ref: install-tl NOPERLDOC119215
+Ref: install-tl TEXLIVE_DOWNLOADER119300
+Ref: install-tl TL_DOWNLOAD_PROGRAM119323
+Ref: install-tl TL_DOWNLOAD_ARGS119343
+Ref: install-tl TEXLIVE_PREFER_OWN119365
+Ref: install-tl TEXLIVE_INSTALL_ENV_NOCHECK119590
+Ref: install-tl TEXLIVE_INSTALL_NO_CONTEXT_CACHE119792
+Ref: install-tl TEXLIVE_INSTALL_NO_DISKCHECK119904
+Ref: install-tl TEXLIVE_INSTALL_NO_RESUME120320
+Ref: install-tl TEXLIVE_INSTALL_NO_WELCOME120472
+Ref: install-tl TEXLIVE_INSTALL_PAPER120593
+Ref: install-tl TEXLIVE_INSTALL_PREFIX120739
+Ref: install-tl TEXLIVE_INSTALL_TEXMFCONFIG120770
+Ref: install-tl TEXLIVE_INSTALL_TEXMFVAR120798
+Ref: install-tl TEXLIVE_INSTALL_TEXMFHOME120827
+Ref: install-tl TEXLIVE_INSTALL_TEXMFLOCAL120857
+Ref: install-tl TEXLIVE_INSTALL_TEXMFSYSCONFIG120891
+Ref: install-tl TEXLIVE_INSTALL_TEXMFSYSVAR120922
+Node: install-tl DIRECTORY TREES121360
+Node: install-tl BUGS123944
+Node: install-tl AUTHORS AND COPYRIGHT124824
+Node: tlmgr125222
+Node: tlmgr NAME125707
+Node: tlmgr SYNOPSIS125851
+Node: tlmgr DESCRIPTION126053
+Node: tlmgr EXAMPLES127164
+Ref: tlmgr tlmgr option repository ctan127427
+Ref: tlmgr tlmgr option repository https://mirror.ctan.org/systems/texlive/tlnet127500
+Ref: tlmgr tlmgr update --list128105
+Ref: tlmgr tlmgr update --all128198
+Ref: tlmgr tlmgr info _what_128355
+Ref: tlmgr tlmgr bug _what_128533
+Node: tlmgr OPTIONS128728
+Ref: tlmgr *--repository* _url|path_129261
+Ref: tlmgr /some/local/dir130447
+Ref: tlmgr file:/some/local/dir130476
+Ref: tlmgr ctan130549
+Ref: tlmgr https://mirror.ctan.org/systems/texlive/tlnet130603
+Ref: tlmgr http://server/path/to/tlnet130944
+Ref: tlmgr https://server/path/to/tlnet131325
+Ref: tlmgr ftp://server/path/to/tlnet131793
+Ref: tlmgr user@machine:/path/to/tlnet131925
+Ref: tlmgr scp://user@machine/path/to/tlnet131966
+Ref: tlmgr ssh://user@machine/path/to/tlnet132007
+Ref: tlmgr *--gui* [_action_]132401
+Ref: tlmgr *--gui-lang* _llcode_133215
+Ref: tlmgr *--command-logfile* _file_133957
+Ref: tlmgr *--debug-translation*134224
+Ref: tlmgr *--machine-readable*134428
+Ref: tlmgr *--no-execute-actions*134697
+Ref: tlmgr *--package-logfile* _file_135044
+Ref: tlmgr *--pause*135299
+Ref: tlmgr *--persistent-downloads*135455
+Ref: tlmgr *--no-persistent-downloads*135484
+Ref: tlmgr *--pin-file*135979
+Ref: tlmgr *--usermode*136198
+Ref: tlmgr *--usertree* _dir_136319
+Ref: tlmgr *--verify-repo=[none|main|all]*136446
+Node: tlmgr ACTIONS137345
+Node: tlmgr help138238
+Node: tlmgr version138715
+Node: tlmgr backup138978
+Ref: tlmgr *backup [_option_...] --all*139155
+Ref: tlmgr *backup [_option_...] _pkg_...*139188
+Ref: tlmgr *--backupdir* _directory_140255
+Ref: tlmgr *--all*140473
+Ref: tlmgr *--clean*[=_N_]140726
+Ref: tlmgr *--dry-run*141054
+Node: tlmgr bug [_search-string_]141184
+Node: tlmgr candidates _pkg_141771
+Node: tlmgr check [_option_...] [depends|executes|files|runfiles|texmfdbs|all]142141
+Ref: tlmgr *depends*142655
+Ref: tlmgr *executes*142997
+Ref: tlmgr *files*143112
+Ref: tlmgr *runfiles*143248
+Ref: tlmgr *texmfdbs*143385
+Ref: tlmgr - all items in TEXMFDBS have the !! prefix.143615
+Ref: tlmgr - all items in TEXMFBDS have an ls-R file (if they exist at all).143691
+Ref: tlmgr - all items in TEXMF with !! are listed in TEXMFDBS.143756
+Ref: tlmgr - all items in TEXMF with an ls-R file are listed in TEXMFDBS.143831
+Ref: tlmgr *--use-svn*143857
+Node: tlmgr conf143998
+Ref: tlmgr *conf [texmf|tlmgr|updmap [--conffile _file_] [--delete] [_key_ [_value_]]]*144288
+Ref: tlmgr *conf auxtrees [--conffile _file_] [show|add|remove] [_value_]*144353
+Node: tlmgr dump-tlpdb [_option_...] [--json]146769
+Ref: tlmgr *--local*147205
+Ref: tlmgr *--remote*147245
+Ref: tlmgr *--json*147284
+Node: tlmgr generate147855
+Ref: tlmgr *generate [_option_...] language*148051
+Ref: tlmgr *generate [_option_...] language.dat*148090
+Ref: tlmgr *generate [_option_...] language.def*148129
+Ref: tlmgr *generate [_option_...] language.dat.lua*148172
+Ref: tlmgr *--dest* _output_file_150502
+Ref: tlmgr *--localcfg* _local_conf_file_151079
+Ref: tlmgr *--rebuild-sys*151203
+Node: tlmgr gui152018
+Node: tlmgr info152198
+Ref: tlmgr *info [_option_...] _pkg_...*152360
+Ref: tlmgr *info [_option_...] collections*152394
+Ref: tlmgr *info [_option_...] schemes*152424
+Ref: tlmgr *--list*153955
+Ref: tlmgr *--only-files*154266
+Ref: tlmgr *--only-installed*154507
+Ref: tlmgr *--only-remote*154696
+Ref: tlmgr *--data item1,item2,...*155001
+Ref: tlmgr *--json* 1156374
+Node: tlmgr init-usertree156752
+Node: tlmgr install [_option_...] _pkg_...157133
+Ref: tlmgr *--dry-run* 1157642
+Ref: tlmgr *--file*157760
+Ref: tlmgr *--force*157983
+Ref: tlmgr *--no-depends*158204
+Ref: tlmgr *--no-depends-at-all*158364
+Ref: tlmgr *--reinstall*158765
+Ref: tlmgr *--with-doc*159144
+Ref: tlmgr *--with-src*159158
+Node: tlmgr key159886
+Ref: tlmgr *key list*160044
+Ref: tlmgr *key add _file_*160062
+Ref: tlmgr *key remove _keyid_*160084
+Node: tlmgr list160678
+Node: tlmgr option160840
+Ref: tlmgr *option [--json] [show]*160996
+Ref: tlmgr *option [--json] showall|help*161028
+Ref: tlmgr *option _key_ [_value_]*161054
+Node: tlmgr paper165631
+Ref: tlmgr *paper [a4|letter]*165780
+Ref: tlmgr *<[xdvi|pdftex|dvips|dvipdfmx|context|psutils] paper [_papersize_|--list]*>165857
+Ref: tlmgr *paper --json*165873
+Node: tlmgr path167295
+Ref: tlmgr *path [--windowsmode=user|admin] add*167461
+Ref: tlmgr *path [--windowsmode=user|admin] remove*167503
+Node: tlmgr pinning169018
+Ref: tlmgr pinning show169259
+Ref: tlmgr pinning add _repo_ _pkgglob_...169332
+Ref: tlmgr pinning remove _repo_ _pkgglob_...169451
+Ref: tlmgr pinning remove _repo_ --all169604
+Node: tlmgr platform169658
+Ref: tlmgr *platform list|add|remove _platform_...*169844
+Ref: tlmgr *platform set _platform_*169871
+Ref: tlmgr *platform set auto*169892
+Ref: tlmgr *--dry-run* 2170770
+Node: tlmgr postaction170889
+Ref: tlmgr *postaction [_option_...] install [shortcut|fileassoc|script] [_pkg_...]*171119
+Ref: tlmgr *postaction [_option_...] remove [shortcut|fileassoc|script] [_pkg_...]*171193
+Ref: tlmgr *--windowsmode=[user|admin]*171513
+Ref: tlmgr *--fileassocmode=[1|2]*171938
+Ref: tlmgr *--all* 1172224
+Node: tlmgr print-platform172279
+Node: tlmgr print-platform-info172610
+Node: tlmgr remove [_option_...] _pkg_...172910
+Ref: tlmgr *--all* 2173395
+Ref: tlmgr *--backup*173506
+Ref: tlmgr *--backupdir* _directory_ 1173533
+Ref: tlmgr *--no-depends* 1173938
+Ref: tlmgr *--no-depends-at-all* 1174001
+Ref: tlmgr *--force* 1174108
+Ref: tlmgr *--dry-run* 3174582
+Node: tlmgr repository174959
+Ref: tlmgr *repository list*175147
+Ref: tlmgr *repository list _path|url|tag_*175181
+Ref: tlmgr *repository add _path_ [_tag_]*175214
+Ref: tlmgr *repository remove _path|tag_*175246
+Ref: tlmgr *repository set _path_[#_tag_] [_path_[#_tag_] ...]*175300
+Ref: tlmgr *repository status*175321
+Ref: tlmgr The tag (which can be the same as the url);176592
+Node: tlmgr restore177070
+Ref: tlmgr *restore [_option_...] _pkg_ [_rev_]*177249
+Ref: tlmgr *restore [_option_...] --all*177280
+Ref: tlmgr *--all* 3177981
+Ref: tlmgr *--backupdir* _directory_ 2178196
+Ref: tlmgr *--dry-run* 4178378
+Ref: tlmgr *--force* 2178511
+Ref: tlmgr *--json* 2178558
+Node: tlmgr search178884
+Ref: tlmgr *search [_option_...] _what_*179048
+Ref: tlmgr *search [_option_...] --file _what_*179086
+Ref: tlmgr *search [_option_...] --all _what_*179123
+Ref: tlmgr *--file* 1179344
+Ref: tlmgr *--all* 4179407
+Ref: tlmgr *--global*179497
+Ref: tlmgr *--word*179625
+Ref: tlmgr *--json* 3179954
+Node: tlmgr shell180161
+Ref: tlmgr protocol180896
+Ref: tlmgr help 1180960
+Ref: tlmgr version 1181013
+Ref: tlmgr quit, end, bye, byebye, EOF181081
+Ref: tlmgr restart181102
+Ref: tlmgr load [local|remote]181225
+Ref: tlmgr save181295
+Ref: tlmgr get [_var_] =item set [_var_ [_val_]]181418
+Node: tlmgr show182019
+Node: tlmgr uninstall182186
+Node: tlmgr update [_option_...] [_pkg_...]182418
+Ref: tlmgr *--all* 5182790
+Ref: tlmgr *--self*184970
+Ref: tlmgr *--dry-run* 5185735
+Ref: tlmgr *--list* [_pkg_]185913
+Ref: tlmgr *--exclude* _pkg_186603
+Ref: tlmgr *--no-auto-remove* [_pkg_...]187404
+Ref: tlmgr *--no-auto-install* [_pkg_...]187889
+Ref: tlmgr *--reinstall-forcibly-removed*188652
+Ref: tlmgr *--backup* 1189188
+Ref: tlmgr *--backupdir* _directory_ 3189215
+Ref: tlmgr *--no-depends* 2190382
+Ref: tlmgr *--no-depends-at-all* 2190586
+Ref: tlmgr *--force* 3190693
+Node: tlmgr CONFIGURATION FILE FOR TLMGR191684
+Ref: tlmgr auto-remove = 0 or 1 (default 1), same as command-line option.192686
+Ref: tlmgr gui-expertmode = 0 or 1 (default 1). This switches between the full GUI and a simplified GUI with only the most common settings.192818
+Ref: tlmgr gui-lang = _llcode_, with a language code value as with the command-line option.192902
+Ref: tlmgr no-checksums = 0 or 1 (default 0, see below).192951
+Ref: tlmgr persistent-downloads = 0 or 1 (default 1), same as command-line option.193026
+Ref: tlmgr require-verification = 0 or 1 (default 0), same as command-line option.193101
+Ref: tlmgr tkfontscale = _floating-point number_ (default 1.0); scaling factor for fonts in the Tk-based frontends.193209
+Ref: tlmgr update-exclude = _comma-separated list of packages_ (no spaces allowed). Same as the command line option --exclude for the update action.193354
+Ref: tlmgr verify-downloads = 0 or 1 (default 1), same as command-line option.193425
+Ref: tlmgr allowed-actions = _action1_[,_action2_,...] The value is a comma-separated list (no spaces) of tlmgr actions which are allowed to be executed when tlmgr is invoked in system mode (that is, without --usermode). This allows distributors to include tlmgr in their packaging, but allow only a restricted set of actions that do not interfere with their distro package manager. For native TeX Live installations, it doesn't make sense to set this.193942
+Node: tlmgr CRYPTOGRAPHIC VERIFICATION194774
+Node: tlmgr Configuration of GnuPG invocation196947
+Node: tlmgr USER MODE197585
+Node: tlmgr User mode install200456
+Node: tlmgr User mode backup, restore, remove, update201602
+Node: tlmgr User mode generate, option, paper202048
+Node: tlmgr User mode logs202415
+Node: tlmgr MULTIPLE REPOSITORIES202713
+Node: tlmgr Pinning204442
+Node: tlmgr GUI FOR TLMGR206365
+Node: tlmgr Main display208014
+Node: tlmgr Display configuration area208266
+Ref: tlmgr Status208627
+Ref: tlmgr Category208791
+Ref: tlmgr Match208977
+Ref: tlmgr Selection209158
+Ref: tlmgr Display configuration buttons209362
+Node: tlmgr Package list area209545
+Ref: tlmgr a checkbox210129
+Ref: tlmgr package name210265
+Ref: tlmgr local revision (and version)210364
+Ref: tlmgr remote revision (and version)210739
+Ref: tlmgr short description211036
+Node: tlmgr Main display action buttons211081
+Ref: tlmgr Update all installed211347
+Ref: tlmgr Update211719
+Ref: tlmgr Install211769
+Ref: tlmgr Remove211955
+Ref: tlmgr Backup212133
+Node: tlmgr Menu bar212290
+Ref: tlmgr tlmgr menu212513
+Ref: tlmgr Options menu212821
+Ref: tlmgr Actions menu213904
+Ref: tlmgr Help menu214332
+Node: tlmgr GUI options214466
+Ref: tlmgr -background _color_214712
+Ref: tlmgr -font " _fontname_ _fontsize_ "214777
+Ref: tlmgr -foreground _color_214935
+Ref: tlmgr -geometry _geomspec_214987
+Ref: tlmgr -xrm _xresource_215179
+Node: tlmgr MACHINE-READABLE OUTPUT215448
+Node: tlmgr Machine-readable update and install output216262
+Ref: tlmgr location-url _location_217538
+Ref: tlmgr total-bytes _count_217754
+Ref: tlmgr _pkgname_218164
+Ref: tlmgr _status_218374
+Ref: tlmgr d218452
+Ref: tlmgr f218512
+Ref: tlmgr u218691
+Ref: tlmgr r218737
+Ref: tlmgr a218860
+Ref: tlmgr i219038
+Ref: tlmgr I219157
+Ref: tlmgr _localrev_219259
+Ref: tlmgr _serverrev_219366
+Ref: tlmgr _size_219478
+Ref: tlmgr _runtime_219647
+Ref: tlmgr _esttot_219717
+Node: tlmgr Machine-readable option output219750
+Node: tlmgr ENVIRONMENT VARIABLES220262
+Ref: tlmgr TEXLIVE_COMPRESSOR220773
+Ref: tlmgr TEXLIVE_DOWNLOADER221621
+Ref: tlmgr TL_DOWNLOAD_PROGRAM221644
+Ref: tlmgr TL_DOWNLOAD_ARGS221664
+Ref: tlmgr TEXLIVE_PREFER_OWN222690
+Node: tlmgr AUTHORS AND COPYRIGHT223514
+Node: Index223912
 
 End Tag Table
 

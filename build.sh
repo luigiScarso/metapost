@@ -34,6 +34,7 @@ MINGWCROSS64=FALSE
 PPCCROSS=FALSE
 JOBS_IF_PARALLEL=4
 MAX_LOAD_IF_PARALLEL=4.0
+BUILDTAG=
 
 while [ "$1" != "" ] ; do
   if [ "$1" = "--make" ] ;
@@ -48,6 +49,8 @@ while [ "$1" != "" ] ; do
   then PPCCROSS=TRUE ;
   elif [ "$1" = "--parallel" ] ;
   then MAKE="$MAKE -j $JOBS_IF_PARALLEL -l $MAX_LOAD_IF_PARALLEL" ;
+  elif [[ "$1" == --buildtag=* ]] ;
+  then BUILDTAG="$1"
   fi ;
   shift ;
 done
@@ -62,6 +65,10 @@ then
 fi;
 
 B=build
+if [ "x$BUILDTAG" != "x" ]
+then
+  B="${BUILDTAG#--buildtag=}"
+fi
 CONFHOST=
 
 if [ "$MINGWCROSS" = "TRUE" ]
@@ -112,6 +119,7 @@ then
 fi
 #
 cd "$B"
+ 
 
 ##    --disable-largefile \
 

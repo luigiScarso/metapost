@@ -1,7 +1,7 @@
-## $Id: Makefile.am 75766 2025-07-13 16:30:15Z karl $
+## $Id: Makefile.am 81228 2026-11-22 16:52:05Z karl $
 ## Makefile.am for the TeX Live subdirectory texk/kpathsea/
 ##
-## Copyright 2015-2024 Karl Berry <tex-live@tug.org>
+## Copyright 2015-2026 Karl Berry <tex-live@tug.org>
 ## Copyright 2009-2015 Peter Breitenlohner <tex-live@tug.org>
 ## You may freely use, modify and/or distribute this file.
 
@@ -10,7 +10,12 @@ SUBDIRS = . doc man
 EXTRA_DIST = COPYING.LESSERv2 PROJECTS
 
 AM_CPPFLAGS = -I$(top_builddir)/.. -I$(top_srcdir)/..
-AM_CFLAGS = $(WARNING_CFLAGS)
+AM_CFLAGS = $(WARNING_CFLAGS) $(KPSE_EXTRA_CFLAGS)
+# so we can set the envvar KPSE_EXTRA_CFLAGS to (e.g.) "-O0 -fanalyzer".
+# Setting CFLAGS also works, but having a specific variable lets us
+# run the analyzer specifically on these files and not the whole
+# build, which would be quite slow. The variable is not otherwise used
+# in the build; it has to be set explicitly to whatever is desired.
 
 lib_LTLIBRARIES = libkpathsea.la
 
@@ -280,12 +285,23 @@ TESTS += tests/cnfnull.test tests/cnfprog.test
 TESTS += tests/kpseaccess.test
 TESTS += tests/kpsereadlink.test
 TESTS += tests/kpsesafe.test tests/kpsestat.test tests/kpsewhich.test
+TESTS += tests/hashdup.test
+TESTS += tests/lsrparse.test
+TESTS += tests/pathoption.test
 #
 tests/cnfline.log tests/cnfnewline.log tests/cnfnull.log tests/cnfprog.log \
   tests/kpsesafe.log tests/kpsewhich.log: kpsewhich$(EXEEXT)
 tests/kpseaccess.log: kpseaccess$(EXEEXT)
 tests/kpsereadlink.log: kpsereadlink$(EXEEXT)
 tests/kpsestat.log: kpsestat$(EXEEXT)
+tests/hashdup.log: kpsewhich$(EXEEXT)
+tests/lsrparse.log: kpsewhich$(EXEEXT)
+tests/pathoption.log: kpsewhich$(EXEEXT)
+#
+# To run a single test:
+# dir=$Work/texk/kpathsea
+# tst=whatever.test
+# make -C $dir check TESTS=tests/$tst keep_testdirs=yes
 #
 EXTRA_DIST += $(TESTS)
 EXTRA_DIST += tests/cnfline/texmf.cnf
